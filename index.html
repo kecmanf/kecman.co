@@ -193,7 +193,7 @@
         <div class="hero-proof hero-enter" style="--enter-order: 5" aria-label="Experience highlights">
           <div><strong>260+</strong><span>Projects</span></div>
           <div><strong>5+</strong><span>Years</span></div>
-          <div><strong>4</strong><span>CVEs</span></div>
+          <div><strong>5</strong><span>CVEs</span></div>
         </div>
       </div>
       <div class="hero-visual">
@@ -339,6 +339,19 @@ filip@kecman:~$ </code></pre>
           </div>
           <p class="cve-title">Contributor+ Arbitrary Image Attachment Deletion in Foxtool &le; 2.5.4</p>
           <p class="cve-desc">Improper Access Control (CWE-284) in a WordPress plugin. With the option to delete attached images on post deletion enabled, a user with the Contributor role or higher can delete arbitrary image attachments from the media library, including images uploaded by administrators. No fixed version is available yet. Disclosed on November 14, 2026.</p>
+          <span class="read-more">View CVE record <span class="arrow">&rarr;</span></span>
+        </a>
+        <a href="https://www.cve.org/CVERecord?id=CVE-2026-127006" target="_blank" rel="noopener" class="cve-card reveal reveal-delay-4" data-tilt>
+          <div class="cve-card-top">
+            <div class="cve-badge">My fifth CVE</div>
+            <span class="cve-index" aria-hidden="true">05</span>
+          </div>
+          <div class="cve-head">
+            <h3>CVE-2026-127006</h3>
+            <span class="cve-severity">CVSS 7.1 &middot; High</span>
+          </div>
+          <p class="cve-title">Unauthenticated Reflected XSS in Nexi XPay &lt; 8.5.0</p>
+          <p class="cve-desc">Cross-Site Scripting (CWE-79) in a WordPress payment plugin. The id parameter was printed back without escaping in a page served by one of the plugin's public REST routes, so a crafted link could run JavaScript in the browser of whoever opened it, including an administrator. Fixed in 8.5.0. Disclosed on December 7, 2026.</p>
           <span class="read-more">View CVE record <span class="arrow">&rarr;</span></span>
         </a>
         <p class="cve-more reveal"><span class="pulse" aria-hidden="true"></span>These are my first CVEs, and many more are on the way. Stay tuned.</p>
@@ -653,7 +666,7 @@ filip@kecman:~$ </code></pre>
             <li>Conducting comprehensive web and mobile application penetration tests for international clients</li>
             <li>Delivering detailed reports with proof-of-concept exploits and actionable remediation strategies</li>
             <li>Bug bounty hunting on WordPress plugins, with vulnerability research and responsible disclosure</li>
-            <li>Publishing CVE-2026-42637 and CVE-2026-110292 for vulnerabilities in PayPlug for WooCommerce, CVE-2026-109873 in User Registration &amp; Membership, and CVE-2026-127011 in Foxtool</li>
+            <li>Publishing CVE-2026-42637 and CVE-2026-110292 for vulnerabilities in PayPlug for WooCommerce, CVE-2026-109873 in User Registration &amp; Membership, CVE-2026-127011 in Foxtool, and CVE-2026-127006 in Nexi XPay</li>
           </ul>
         </div>
       </div>
