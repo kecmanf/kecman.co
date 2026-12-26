@@ -8,7 +8,7 @@
   </url>
   <url>
     <loc>https://kecman.co/blog.html</loc>
-    <lastmod>2026-11-13</lastmod>
+    <lastmod>2026-12-26</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
@@ -16,6 +16,12 @@
     <loc>https://kecman.co/contact.html</loc>
     <lastmod>2026-10-28</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kecman.co/blog/log-entry-can-give-orders-to-an-ai-agent.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>yearly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
