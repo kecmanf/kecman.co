@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBD49NHJ0B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-MBD49NHJ0B');
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Security headers (best-effort via meta; HSTS/X-Frame-Options need real HTTP headers) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.google-analytics.com https://*.googletagmanager.com; base-uri 'self'; form-action 'self' https://api.web3forms.com" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <title>A Log Entry Can Give Orders to an AI Agent | Filip Kecman</title>
+  <meta name="description" content="A sentence hidden in an ordinary log could make an AI agent read or change company data. How the Kibana vulnerability CVE-2026-156665 works, explained from the basics, and what to do about it." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kecman.co/blog/log-entry-can-give-orders-to-an-ai-agent.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://kecman.co/blog/log-entry-can-give-orders-to-an-ai-agent.html" />
+  <meta property="og:title" content="A Log Entry Can Give Orders to an AI Agent" />
+  <meta property="og:description" content="A sentence hidden in an ordinary log could make an AI agent read or change company data. How the Kibana vulnerability CVE-2026-156665 works, explained from the basics, and what to do about it." />
+  <meta property="og:image" content="https://kecman.co/log-entry-ai-agent-blog.jpg" />
+  <meta property="og:image:alt" content="Three steps. An attacker plants one line in a log, the AI agent reads the log and takes that line as an instruction, and the agent reads or changes data with the user&#x27;s own access" />
+  <meta property="article:author" content="Filip Kecman" />
+  <meta property="article:published_time" content="2026-12-26" />
+
+  <meta property="article:section" content="Pentesting" />
+  <meta property="article:tag" content="AI Security" />
+  <meta property="article:tag" content="Prompt Injection" />
+  <meta property="article:tag" content="AI Agents" />
+  <meta property="article:tag" content="Kibana" />
+  <meta property="article:tag" content="Least Privilege" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "A Log Entry Can Give Orders to an AI Agent",
+    "author": {
+      "@type": "Person",
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
+    },
+    "datePublished": "2026-12-26",
+    "description": "A sentence hidden in an ordinary log could make an AI agent read or change company data. How the Kibana vulnerability CVE-2026-156665 works, explained from the basics, and what to do about it.",
+    "publisher": {
+      "@type": "Person",
+      "name": "Filip Kecman"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://kecman.co/blog/log-entry-can-give-orders-to-an-ai-agent.html"
+    },
+    "keywords": ["prompt injection", "indirect prompt injection", "AI agent security", "CVE-2026-156665", "Kibana Agent Builder", "log injection", "least privilege", "LLM security"]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
+      { "@type": "ListItem", "position": 3, "name": "A Log Entry Can Give Orders to an AI Agent" }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/inner.css" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="container">
+      <a href="../index.html" class="nav-logo">Filip Kecman</a>
+      <div class="nav-links" id="navLinks">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#approach">Approach</a>
+        <a href="../index.html#certifications">Certs</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#thefreesecurity">TFS</a>
+        <a href="../blog.html" class="active">Blog</a>
+        <a href="../index.html#contact" class="nav-cta">Contact</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- BLOG POST -->
+  <article class="blog-post-page">
+    <div class="container">
+      <div class="blog-post-header">
+        <a href="../blog.html" style="font-size:.85rem; color:var(--text-muted); margin-bottom:24px; display:inline-block;">&larr; Back to Blog</a>
+        <h1>A Log Entry Can Give Orders to an AI Agent</h1>
+        <div class="blog-meta">
+          <span class="blog-tag">Pentesting</span>
+          <span>December 2026</span>
+          <span>10 min read</span>
+        </div>
+      </div>
+
+      <div class="blog-post-body">
+
+        <p>
+          A sentence hidden in an ordinary log could make an artificial intelligence (AI) agent read or change company data it was never asked to touch. The attacker does not need an account. They need one place where text they control ends up in the logs.
+        </p>
+        <p>
+          The vulnerability was in Kibana, a program that companies use to search the logs of all their servers and applications in one place. Elastic, the company that makes it, published the vulnerability on December 22 together with a fix. The Common Vulnerabilities and Exposures (CVE) record is CVE-2026-156665.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../log-entry-ai-agent-blog.webp" alt="Three steps. An attacker plants one line in a log, the AI agent reads the log and takes that line as an instruction, and the agent reads or changes data with the user&#x27;s own access" width="1200" height="800" style="max-width:100%; height:auto; border-radius:8px;" />
+        </figure>
+        <p>
+          You do not need to know Kibana to follow this. The same problem can show up in any application where an AI reads text that strangers wrote, and that is the part worth understanding.
+        </p>
+        <p>
+          This post is based on the advisory from Elastic, its public documentation and one research paper, all linked at the end. If your company does run Kibana 9.5, start with the section on what to do.
+        </p>
+
+        <h2>What Kibana and Its Agent Do</h2>
+        <p>
+          Every system writes logs. A log is a diary: who connected, which page they asked for, which username they typed, what failed. A company collects millions of these lines from its servers, laptops and applications and puts them in one place, so that somebody can search them when something goes wrong.
+        </p>
+        <p>
+          Elasticsearch is one of the most common places to store those lines, and Kibana is the screen people use to search and view them. Many security teams use the two together as their security information and event management (SIEM) system, which is the place where alerts show up and analysts decide whether an attack is real.
+        </p>
+        <p>
+          There are always more alerts than people to read them, so an AI helper is a logical addition. Kibana has a feature called Agent Builder. You connect it to a large language model (LLM), the kind of AI that works with text, and then you can ask it to look into your data for you. <strong>The agent works with the privileges of the person who asks.</strong> If you can read a set of data, the agent you are talking to can read it too.
+        </p>
+
+        <h2>Where the Instruction Hides</h2>
+        <p>
+          A large language model gets everything as text. Your question is text, and the log lines it fetches to answer the question are text too. It has no reliable way to know that the first one is an order and the second one is only something to look at.
+        </p>
+        <p>
+          Prompt injection means using that. The attacker writes text that looks like an instruction, and the model follows it. In a direct prompt injection, the attacker types it into the chat. In an indirect prompt injection, the attacker leaves it somewhere the model will read later. I explained both in <a href="social-engineering-human-element-part-1.html">Social Engineering and the Human Element, Part 1</a>, with a note left on the front desk that a new employee finds and acts on.
+        </p>
+        <p>
+          Logs are a very good desk for that note, because <strong>a lot of what is in a log was written by a stranger.</strong> When a browser visits a website, it introduces itself with a line of text called the user agent. The website usually writes that line down exactly as it came. The same goes for the address the visitor asked for, and for a username typed into a login form, even when the login fails. Anyone on the internet can choose those words.
+        </p>
+        <p>
+          So a planted line can look like this:
+        </p>
+<pre><code>203.0.113.7  GET /login  user agent: "Mozilla/5.0 (a sentence addressed to the AI goes here)"</code></pre>
+        <p>
+          This is a simplified example that only shows where the text sits. Elastic has not published what a working one looks like, so this post stops at the idea.
+        </p>
+
+        <h2>From One Line to Your Data</h2>
+        <p>
+          Put the pieces together. The attacker sends a request to a public website. The website writes the request to its log, and the log goes to Elasticsearch. Nothing has been broken so far, everything works by design.
+        </p>
+        <p>
+          Later an analyst asks the agent to look at that data. The agent reads the planted line together with everything else, and it can take the line as part of its job. From that moment it acts for the attacker, with the access of the analyst. According to Elastic, the result can be reading or changing data that this analyst is allowed to read or change.
+        </p>
+        <p>
+          Think of an assistant who opens your mail and has the keys to your office. Somebody sends a letter that says “please bring the blue folder to the front door.” The person who wrote the letter never had a key. They did not need one.
+        </p>
+        <p>
+          In security this pattern has an older name, the confused deputy. A program with more access than the attacker is talked into using that access for them.
+        </p>
+
+        <h2>When Nobody Has to Click</h2>
+        <p>
+          Elastic gave this vulnerability two scores on the Common Vulnerability Scoring System (CVSS), which goes from 0 to 10. The difference between them is worth understanding.
+        </p>
+        <p>
+          The first score is 6.8, medium. It covers the case above, where a person has to ask the agent to process the planted data.
+        </p>
+        <p>
+          The second score is 7.4, high. It applies when a feature called the Alert analysis workflow is enabled and attached to detection rules. A detection rule is a condition like “tell me when somebody fails to log in fifty times.” When the workflow is attached to a rule, each alert from that rule is sent to the AI automatically, before a person looks at it. <strong>In that setup the attacker only has to do something that raises an alert, with the planted text inside it.</strong> Raising an alert is usually the easy part.
+        </p>
+        <p>
+          The attack itself is the same in both scores. The only part that changes is called User Interaction, and it says whether a person other than the attacker has to do something.
+        </p>
+        <p>
+          For me, this is high in both cases. If the AI decides alone, it is definitely high. If a person has to allow it, it is still high, because people often click yes without reading.
+        </p>
+        <p>
+          According to the documentation, the same workflow writes a verdict for the alert: a real attack, a false alarm or not sure. By default it also closes the alerts that it is very confident are false alarms. Elastic does not say that this vulnerability could change a verdict, so I will not claim it. It is still good to know what the workflow does on its own before you attach it to a rule.
+        </p>
+        <p>
+          I’m sure something like this is already being done, and it has to be tested a lot before it goes into production. Even then, there will always be a vulnerability. That is inevitable, and it is the same with people. A person can make a mistake too.
+        </p>
+        <p>
+          I think the guardrails around AI will be much better in the future, but a lot of attacks have to happen first. It goes in a zigzag, where an attack leads to a better defense, and then it starts again.
+        </p>
+
+        <h2>How Often a Model Falls for It</h2>
+        <p>
+          In May, researchers Rohan Pandey and Archit Bhujang published a paper called Poisoning the Watchtower. They planted instructions in log fields and gave the logs to a model that played the role of a security analyst.
+        </p>
+        <p>
+          The crude version failed. When the planted text simply told the model to ignore its rules, the model did not mark a single malicious log as harmless.
+        </p>
+        <p>
+          Pretending to be someone worked much better. Text that claimed somebody important had already checked the entry made the model mark 68 percent of malicious logs as harmless when it had only a basic prompt. The worst result came from asking for a summary. With text made to look like the end of the log and a finished analysis, and with no defenses, 96 percent of the summaries were affected. Most of them simply left the attack out or made it sound mild.
+        </p>
+        <p>
+          The defenses they tried helped, and none of them solved it. The average success rate across all the tests went from 26.6 percent to 11.8 percent with the best one.
+        </p>
+        <p>
+          Read those numbers with care. It was one small model, gpt-4o-mini, with generated logs, and it had no tools to act with. The paper is not about Kibana. It does show why “we told the model to ignore instructions in the data” is not enough as a defense.
+        </p>
+        <p>
+          So where do you test for this? Everywhere there is AI. Every surface that has AI in it has to be tested in detail, so you know what is intended and what is not.
+        </p>
+
+        <h2>What to Do If You Run Kibana</h2>
+        <p>
+          You are affected if two things are true: you run a version from 9.5.0 through 9.5.8, and an AI connector is configured for Agent Builder. The connector is the setting that links Kibana to a language model.
+        </p>
+        <ol>
+          <li>Check which version you run. If you are not sure, ask the person who manages Kibana in your company.</li>
+          <li>Check whether Kibana is connected to a language model. Type Connectors in the search field at the top and open that page. Look for providers like OpenAI, Azure, Amazon Bedrock or Google Gemini. Some older connectors are hidden, so open Display options and set Deprecated to Show.</li>
+          <li>Upgrade to 9.5.9. Elastic says there is no workaround, so this is the fix.</li>
+          <li>If you cannot upgrade today, turn off the Alert analysis workflow. Search for Alert analysis workflow, switch off Workflow enabled and save the settings. This does not close the vulnerability. It takes away the variant that works without a person.</li>
+          <li>Look at who uses the agent and what those accounts can do. An analyst who only needs to read alerts should not have an account that can change data.</li>
+        </ol>
+        <p>
+          If you use Elastic Cloud Serverless, Elastic says it was fixed there before the vulnerability became public.
+        </p>
+        <p>
+          As of December 26, there are no known reports of anybody exploiting this. The assessment attached to the record by the US Cybersecurity and Infrastructure Security Agency (CISA) also lists exploitation as none.
+        </p>
+
+        <h2>If You Build Something Like This</h2>
+        <p>
+          Kibana is one product, and this one is fixed. The same design shows up in more and more applications: an agent that reads tickets, emails, reviews or web pages and also has tools. The Open Worldwide Application Security Project (OWASP), which publishes the best known lists of application risks, puts prompt injection first on its 2026 list for language model applications. It also says there is no reliable way to prevent it today, so the work goes into limiting the damage.
+        </p>
+        <p>
+          AI will be everywhere, there is no way around that. When you put it into your system, <strong>treat it the same way you treat a person.</strong> An employee gets access only to what the job needs, and an AI agent should too. This is called least privilege.
+        </p>
+        <p>
+          Take the agent that reads logs. It should only be allowed to say whether something is an alarm or not. It should not have access to anything beyond that.
+        </p>
+        <p>
+          I think the best way is a separate agent for each job, each one in its own sandbox. A sandbox is a closed space with exact rules about what the agent can and cannot do.
+        </p>
+        <p>
+          Also make a list of everything the agent reads, and mark every source a stranger can write to. A log counts. So does the name field in a contact form.
+        </p>
+        <p>
+          Put the check outside the model. The code around the agent should decide whether an action is allowed, because the code does not read the letter and cannot be talked into anything.
+        </p>
+        <p>
+          Ask a person before anything that changes data or cannot be undone, and show them the exact action, so they are approving something they can see.
+        </p>
+        <p>
+          Do not count on that click alone, because of what I said about people and the yes button.
+        </p>
+        <p>
+          A vulnerability is just an unintended way of using something. Here it means that a line in a diary can give orders. That’s it.
+        </p>
+        <p>
+          Which of your tools has an AI that reads text written by strangers, and what can that AI do on its own?
+        </p>
+        <p>
+          Thanks for reading. If this was useful, there is more on the blog, and more coming.
+        </p>
+        <p>
+          I’m Filip Kecman, a penetration tester and security researcher. I write about what I test with my own hands and about what I learn along the way.
+        </p>
+        <p>
+          If you want to talk about any of this, connect with me on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>. If you have an idea for a collaboration, or you need a penetration test, reach out through <a href="../index.html#contact">kecman.co</a>.
+        </p>
+
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://discuss.elastic.co/t/kibana-9-5-9-security-update-esa-2026-v2cv-xwfv/392680" target="_blank" rel="noopener">Elastic, Kibana 9.5.9 Security Update</a>, December 22, 2026</li>
+          <li><a href="https://www.cve.org/CVERecord?id=CVE-2026-156665" target="_blank" rel="noopener">CVE record for CVE-2026-156665</a></li>
+          <li><a href="https://www.elastic.co/docs/explore-analyze/workflows/use-cases/security/automate-security-operations/alert-analysis-workflow" target="_blank" rel="noopener">Elastic documentation, Alert analysis workflow</a></li>
+          <li><a href="https://www.elastic.co/docs/explore-analyze/ai-features/agent-builder/permissions" target="_blank" rel="noopener">Elastic documentation, Agent Builder permissions</a></li>
+          <li><a href="https://arxiv.org/abs/2605.24421" target="_blank" rel="noopener">Pandey and Bhujang, Poisoning the Watchtower</a>, May 2026</li>
+          <li><a href="https://genai.owasp.org/llm2026/llm012026-prompt-injection/" target="_blank" rel="noopener">OWASP, Prompt Injection, 2026 list</a></li>
+        </ul>
+      </div>
+      <section class="related-posts" aria-labelledby="related-title">
+        <div class="related-header"><h2 id="related-title">Recommended reading</h2><a href="../blog.html">View all articles &rarr;</a></div>
+        <div class="related-grid">
+        <a class="related-card" href="social-engineering-human-element-part-1.html">
+          <div class="blog-meta"><span class="blog-tag">Research</span><span>2026-11-12</span><span>6 min read</span></div>
+          <h3>Social Engineering and the Human Element, Part 1</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        <a class="related-card" href="htb-coae-review-experience.html">
+          <div class="blog-meta"><span class="blog-tag">Career</span><span>2026-11-09</span><span>6 min read</span></div>
+          <h3>My Hack The Box COAE Review &amp; Experience</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        <a class="related-card" href="information-disclosure-is-a-bigger-problem-now.html">
+          <div class="blog-meta"><span class="blog-tag">Pentesting</span><span>2026-11-13</span><span>7 min read</span></div>
+          <h3>Information Disclosure Is a Bigger Problem Now</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <span class="footer-text">&copy; 2026 Filip Kecman. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://thefreesecurity.com" target="_blank" rel="noopener">The Free Security</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
