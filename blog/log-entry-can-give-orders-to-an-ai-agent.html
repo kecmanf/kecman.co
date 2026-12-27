@@ -145,6 +145,9 @@
         <p>
           There are always more alerts than people to read them, so an AI helper is a logical addition. Kibana has a feature called Agent Builder. You connect it to a large language model (LLM), the kind of AI that works with text, and then you can ask it to look into your data for you. <strong>The agent works with the privileges of the person who asks.</strong> If you can read a set of data, the agent you are talking to can read it too.
         </p>
+        <figure style="margin: 40px 0;">
+          <img src="../log-entry-ai-agent-kibana.webp" alt="Servers, laptops and applications send their logs to one place. In Kibana, a person asks and the AI agent searches those logs, with the same access as the person who asks" width="1000" height="860" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
 
         <h2>Where the Instruction Hides</h2>
         <p>
@@ -156,6 +159,9 @@
         <p>
           Logs are a very good desk for that note, because <strong>a lot of what is in a log was written by a stranger.</strong> When a browser visits a website, it introduces itself with a line of text called the user agent. The website usually writes that line down exactly as it came. The same goes for the address the visitor asked for, and for a username typed into a login form, even when the login fails. Anyone on the internet can choose those words.
         </p>
+        <figure style="margin: 40px 0;">
+          <img src="../log-entry-ai-agent-strangers.webp" alt="Three parts of a log that a stranger can write: the address they asked for, the user agent, which holds a sentence for the AI, and the username, even if the login fails" width="1000" height="800" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
         <p>
           So a planted line can look like this:
         </p>
@@ -174,6 +180,9 @@
         <p>
           Think of an assistant who opens your mail and has the keys to your office. Somebody sends a letter that says “please bring the blue folder to the front door.” The person who wrote the letter never had a key. They did not need one.
         </p>
+        <figure style="margin: 40px 0;">
+          <img src="../log-entry-ai-agent-letter.webp" alt="A person without a key sends a letter that asks for the blue folder. The assistant who has the keys takes the folder to the door. The person is the attacker, the letter is the planted line, the assistant is the AI agent and the folder is your data" width="1000" height="700" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
         <p>
           In security this pattern has an older name, the confused deputy. A program with more access than the attacker is talked into using that access for them.
         </p>
@@ -191,6 +200,9 @@
         <p>
           The attack itself is the same in both scores. The only part that changes is called User Interaction, and it says whether a person other than the attacker has to do something.
         </p>
+        <figure style="margin: 40px 0;">
+          <img src="../log-entry-ai-agent-scores.webp" alt="Two paths. Score 6.8, medium: a person asks and the AI agent reads the planted line. Score 7.4, high: an alert is raised and goes to the AI agent before a person looks at it" width="1000" height="960" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
         <p>
           For me, this is high in both cases. If the AI decides alone, it is definitely high. If a person has to allow it, it is still high, because people often click yes without reading.
         </p>
@@ -214,6 +226,9 @@
         <p>
           Pretending to be someone worked much better. Text that claimed somebody important had already checked the entry made the model mark 68 percent of malicious logs as harmless when it had only a basic prompt. The worst result came from asking for a summary. With text made to look like the end of the log and a finished analysis, and with no defenses, 96 percent of the summaries were affected. Most of them simply left the attack out or made it sound mild.
         </p>
+        <figure style="margin: 40px 0;">
+          <img src="../log-entry-ai-agent-results.webp" alt="Bar chart. Telling the model to ignore its rules: 0 percent of malicious logs marked harmless. Claiming somebody important already checked: 68 percent. A fake end of the log and a finished analysis: 96 percent of summaries affected" width="1000" height="1000" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
         <p>
           The defenses they tried helped, and none of them solved it. The average success rate across all the tests went from 26.6 percent to 11.8 percent with the best one.
         </p>
@@ -255,6 +270,9 @@
         <p>
           I think the best way is a separate agent for each job, each one in its own sandbox. A sandbox is a closed space with exact rules about what the agent can and cannot do.
         </p>
+        <figure style="margin: 40px 0;">
+          <img src="../log-entry-ai-agent-sandbox.webp" alt="The agent that reads logs sits in its own sandbox and has one job. It can only answer alarm or not an alarm. It has no access to your data, to changes or to other systems" width="1000" height="860" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
         <p>
           Also make a list of everything the agent reads, and mark every source a stranger can write to. A log counts. So does the name field in a contact form.
         </p>
