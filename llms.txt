@@ -40,6 +40,7 @@ Filip follows industry-standard methodologies including OWASP WSTG (Web Security
 
 ## Blog Posts
 
+- [AI Has to Prove What It Finds](https://kecman.co/blog/ai-has-to-prove-what-it-finds.html): Why AI cannot replace a penetration tester yet, based on I2R-Bench and the NetSPI+Synack study. Covers false claims of successful exploitation, a proof rule for SQL injection, checklists for coverage, the OpenAI EIM-1 incident as an example of removed rules, and a sandbox with allowed tools and hostnames.
 - [A Log Entry Can Give Orders to an AI Agent](https://kecman.co/blog/log-entry-can-give-orders-to-an-ai-agent.html): How indirect prompt injection through log data works, using CVE-2026-156665 in Kibana Agent Builder as the example. Covers the two CVSS scores, research on how often a model follows planted log text, what to do if you run Kibana 9.5.0 through 9.5.8 (fixed in 9.5.9), and how to limit an AI agent with least privilege and a separate sandbox for each job.
 - [When a Web App Detects Burp Suite via TLS Fingerprinting](https://kecman.co/blog/burp-suite-tls-fingerprint-bot-detection-bypass.html): How Burp's separate outbound TLS connection can trigger invisible bot challenges through JA3/JA4 mismatch, and how the Bypass Bot Detection extension changes the fingerprint. Includes live before-and-after measurements and methodology guidance.
 

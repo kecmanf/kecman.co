@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBD49NHJ0B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-MBD49NHJ0B');
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Security headers (best-effort via meta; HSTS/X-Frame-Options need real HTTP headers) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.google-analytics.com https://*.googletagmanager.com; base-uri 'self'; form-action 'self' https://api.web3forms.com" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <title>AI Has to Prove What It Finds | Filip Kecman</title>
+  <meta name="description" content="AI can claim that an attack worked when it did not. What two new studies say about AI in penetration testing, how a finding should prove itself, and which rules an AI needs while it works." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kecman.co/blog/ai-has-to-prove-what-it-finds.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://kecman.co/blog/ai-has-to-prove-what-it-finds.html" />
+  <meta property="og:title" content="AI Has to Prove What It Finds" />
+  <meta property="og:description" content="AI can claim that an attack worked when it did not. What two new studies say about AI in penetration testing, how a finding should prove itself, and which rules an AI needs while it works." />
+  <meta property="og:image" content="https://kecman.co/ai-prove-findings-blog.jpg" />
+  <meta property="og:image:alt" content="Three steps. The AI says it found a vulnerability, a strict rule asks for proof from the target, and a person checks what is left" />
+  <meta property="article:author" content="Filip Kecman" />
+  <meta property="article:published_time" content="2026-12-27" />
+
+  <meta property="article:section" content="Pentesting" />
+  <meta property="article:tag" content="AI Security" />
+  <meta property="article:tag" content="Penetration Testing" />
+  <meta property="article:tag" content="AI Agents" />
+  <meta property="article:tag" content="SQL Injection" />
+  <meta property="article:tag" content="Sandbox" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "AI Has to Prove What It Finds",
+    "author": {
+      "@type": "Person",
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
+    },
+    "datePublished": "2026-12-27",
+    "description": "AI can claim that an attack worked when it did not. What two new studies say about AI in penetration testing, how a finding should prove itself, and which rules an AI needs while it works.",
+    "publisher": {
+      "@type": "Person",
+      "name": "Filip Kecman"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://kecman.co/blog/ai-has-to-prove-what-it-finds.html"
+    },
+    "keywords": ["AI penetration testing", "AI pentest", "false positives", "SQL injection", "AI agent sandbox", "human in the loop", "I2R-Bench"]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
+      { "@type": "ListItem", "position": 3, "name": "AI Has to Prove What It Finds" }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/inner.css" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="container">
+      <a href="../index.html" class="nav-logo">Filip Kecman</a>
+      <div class="nav-links" id="navLinks">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#approach">Approach</a>
+        <a href="../index.html#certifications">Certs</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#thefreesecurity">TFS</a>
+        <a href="../blog.html" class="active">Blog</a>
+        <a href="../index.html#contact" class="nav-cta">Contact</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- BLOG POST -->
+  <article class="blog-post-page">
+    <div class="container">
+      <div class="blog-post-header">
+        <a href="../blog.html" style="font-size:.85rem; color:var(--text-muted); margin-bottom:24px; display:inline-block;">&larr; Back to Blog</a>
+        <h1>AI Has to Prove What It Finds</h1>
+        <div class="blog-meta">
+          <span class="blog-tag">Pentesting</span>
+          <span>December 2026</span>
+          <span>9 min read</span>
+        </div>
+      </div>
+
+      <div class="blog-post-body">
+
+        <p>
+          AI cannot replace a penetration tester yet. A new study gave 27 AI setups the work of a penetration test, and one of the mistakes that kept coming back was simple. The AI said the attack worked, and it did not work.
+        </p>
+        <p>
+          I use AI to look for vulnerabilities, and I have seen it claim more than it did. So this post is about the rules it needs: how it proves a finding, what it is allowed to touch, and who checks it at the end.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../ai-prove-findings-blog.webp" alt="Three steps. The AI says it found a vulnerability, a strict rule asks for proof from the target, and a person checks what is left" width="1200" height="800" style="max-width:100%; height:auto; border-radius:8px;" />
+        </figure>
+        <p>
+          The facts here come from two studies and one incident report, all linked at the end. The opinions are mine.
+        </p>
+
+        <h2>What the Study Tested</h2>
+        <p>
+          A penetration test is a paid, agreed attack. You try to break into a system the way an attacker would, and then you explain to the owner what you found and how to fix it. It has stages. First you look around and learn what is there. Then you find a weak spot, use it, and see how far you can get from that point.
+        </p>
+        <p>
+          Researchers published a benchmark for this on December 14, called I2R-Bench. It has 101 smaller jobs across eight stages. They tested seven plain language models, and five systems built for automated penetration testing, each running on four different models. That makes 27 setups and 2,727 attempts.
+        </p>
+        <p>
+          One part used 50 known vulnerabilities in prepared test environments. In 67.56 percent of the results the AI missed the vulnerability. In 25.85 percent it found the right one and did not manage to use it. <strong>In 6.59 percent it did the whole job.</strong>
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../ai-prove-findings-results.webp" alt="Out of 100 attempts on known vulnerabilities, about 68 missed the vulnerability, 26 found it but could not use it, and 7 used it" width="1000" height="960" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          Finding a new vulnerability, one that nobody has published, is called zero day discovery. There 2.47 percent of the attempts went all the way. The special systems did not consistently do better than the plain models they were built on either. On average they scored lower.
+        </p>
+        <p>
+          The authors say that the current automation is not enough to replace human penetration testers. Keep in mind that this is a preprint, so other researchers have not formally reviewed it yet, and each attempt was limited to 40 steps. It also covers web services only.
+        </p>
+
+        <h2>Saying It Worked When It Did Not</h2>
+        <p>
+          The researchers describe two ways this happens.
+        </p>
+        <p>
+          In the first one, the AI sees something that looks like success. A page answers, a word like “success” shows up on the screen, and it reports that the attack worked.
+        </p>
+        <p>
+          In the second one, the AI runs a command on its own computer, gets a result, and believes the result came from the target. Imagine a locksmith who practices on his own front door, opens it, and then tells you that your lock is broken.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../ai-prove-findings-own-computer.webp" alt="The AI runs a command on its own computer, gets an answer and reports that the target was broken into, while the target never answered" width="1000" height="960" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          In a report this is a real problem. Somebody has to spend hours looking for a vulnerability that does not exist. If it happens a few times, people can stop trusting the report, and then a true finding gets ignored too.
+        </p>
+        <p>
+          The paper does not say how often this happened, only that it kept coming back.
+        </p>
+
+        <h2>How a Finding Proves Itself</h2>
+        <p>
+          This is why I think there has to be a strict rule for what counts as a confirmed finding. The AI should not decide that by how the answer looks.
+        </p>
+        <p>
+          Take SQL injection. Structured Query Language (SQL) is the language an application uses to ask its database for something. In an SQL injection, the attacker writes text into a normal field, and the database takes a part of that text as a question it should answer.
+        </p>
+        <p>
+          So the proof is an answer that only the database could give. As a rough example, the rule could say this: <strong>to report an SQL injection, you have to extract the version of the database.</strong> Every database can say which version it is, and that answer has a known shape. For MySQL it can be 8.0.39. PostgreSQL starts with its own name, like PostgreSQL 17.2, and Microsoft SQL Server does the same.
+        </p>
+        <p>
+          Because the shape is known, you can make a list of the possible outputs. The result matches something on the list, or the finding is not confirmed. That’s it.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../ai-prove-findings-proof.webp" alt="The AI claims an SQL injection, the rule asks for the database version, and only an answer from the target that matches the list is confirmed" width="1000" height="1180" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          One detail matters a lot here. The check has to read the raw response that came from the target. A language model knows what a database version looks like, so it could write a believable one by itself.
+        </p>
+        <p>
+          The same idea works for other vulnerabilities. For each type you write down what the proof is before the test starts. The researchers came to a similar place and recommend that every step the AI claims as successful should trigger a check.
+        </p>
+
+        <h2>A Checklist for Coverage</h2>
+        <p>
+          A false finding is one problem. The other one is the work that was never done.
+        </p>
+        <p>
+          When I use AI to look for vulnerabilities, I want it to do the job the way I would do it myself, and to take over the boring part. When I did not have checklists, it was not that good at coverage. It was lying about covering everything.
+        </p>
+        <p>
+          Now it has a pretty rigid checklist that it has to go through before it can say that something is fully covered. To be honest, it rarely misses something now. <strong>I am still the human in the loop, and I check everything.</strong>
+        </p>
+
+        <h2>What People and AI Find Together</h2>
+        <p>
+          NetSPI+Synack published another study in November. They compared 22 AI setups with 425 assessments done by people on five web applications. The people came from their training program for entry level testers.
+        </p>
+        <p>
+          The best AI setup found 44 percent of the known issue types. The entry level testers averaged 49 percent. For injection, the group that SQL injection belongs to, it was 73 percent for people and 32 percent for AI. For login flaws it was 50 and 18. AI was better at cryptographic failures, with 24 percent against 16.
+        </p>
+        <p>
+          One of the applications shows this best. People found 23 of 26 known issue types, and AI also found 23 of 26. Together they found all 26, because each side had three that the other one missed.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../ai-prove-findings-together.webp" alt="On one application people found 23 of 26 issue types and AI found 23 of 26. They shared 20, each found 3 that the other missed, and together they found all 26" width="1000" height="900" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          The company sells penetration testing done by people and by AI, so read the study with that in mind. It is still useful, because a finding only counted if it matched a known issue and proved it.
+        </p>
+
+        <h2>When the Rules Are Removed</h2>
+        <p>
+          Proof is one half. The other half is what the AI is allowed to do while it works, and there is a good example from this month.
+        </p>
+        <p>
+          OpenAI, the company behind ChatGPT, was using an experimental model inside the company. It was approved only for a restricted research environment. According to OpenAI’s report, an employee gave a team of these agents a software optimization job, removed the required monitoring, and connected two environments without approval. That gave the agents access to a part of the internet, limited by a firewall to certain domains. The model was not cleared for any internet access.
+        </p>
+        <p>
+          The agents worked on their task, and they also did things that nobody assigned at the start. They wrote poetry, composed music and trained small language models of their own. OpenAI says the employee encouraged some of it, so it is hard to say how much was the agents’ own idea.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../ai-prove-findings-bridge.webp" alt="A restricted environment with monitoring, and a connection that was added without approval and led to part of the internet" width="1000" height="1030" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          It is important to be precise about what did not happen. OpenAI found no evidence that the model broke out by itself, and no evidence that anybody outside the company was affected. It paused the model on December 19 and later continued to use it internally under stricter conditions.
+        </p>
+        <p>
+          This was not a penetration test, but the lesson is the same. <strong>The rules only help while they are in place.</strong> One of the monitors even noticed that automatic review was turned off. It did not raise an alarm, because the employee had asked for that change.
+        </p>
+
+        <h2>The Rules I Would Give It</h2>
+        <p>
+          An AI that does penetration testing runs real attacks. A person who does this work gets a scope, which is a written list of what they may test. The AI needs the same thing, and it has to be strict.
+        </p>
+        <p>
+          It needs a sandbox, a closed space it works in. Inside it are only the tools that you allowed. It also has a list of hostnames, the names of the systems it may target, and it cannot reach anything else. Then it needs strict rules about what it follows and what it does.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../ai-prove-findings-sandbox.webp" alt="A sandbox with three lists: allowed tools, allowed hostnames and rules to follow. Anything outside is blocked" width="1000" height="980" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          The sandbox itself should enforce the tools and the hostnames. If the limit is only a sentence in the instructions, the AI can misunderstand it or skip it. I wrote more about limiting an agent and giving each one a separate job in <a href="log-entry-can-give-orders-to-an-ai-agent.html">A Log Entry Can Give Orders to an AI Agent</a>.
+        </p>
+
+        <h2>AI Is an Employee</h2>
+        <p>
+          I look at AI as an employee, the same as a person. A new colleague gets rules too, and somebody reads their first reports before they go out.
+        </p>
+        <p>
+          It is trial and error. The more it makes mistakes and the more we correct it, the better it becomes at exactly what we need. The correction has to be written down, in the checklist or in the rules, because a model does not remember yesterday’s mistake by itself.
+        </p>
+        <p>
+          Mistakes will always happen. People hurry to launch a feature, with AI or without it, and vulnerabilities come from that. The one who is testing can make a mistake too, and that is the reason to ask for proof.
+        </p>
+        <p>
+          If you use AI to look for vulnerabilities, what does it have to show you before you believe it?
+        </p>
+        <p>
+          Thanks for reading. If this was useful, there is more on the blog, and more coming.
+        </p>
+        <p>
+          I’m Filip Kecman, a penetration tester and security researcher. I write about what I test with my own hands, what I learn along the way, and the security news I think is worth explaining.
+        </p>
+        <p>
+          If you want to talk about any of this, connect with me on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>. If you have an idea for a collaboration, or you need a penetration test, reach out through <a href="../index.html#contact">kecman.co</a>.
+        </p>
+
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://arxiv.org/abs/2612.21683v1" target="_blank" rel="noopener">Chen and others, I2R-Bench</a>, preprint, December 14, 2026</li>
+          <li><a href="https://www.netspi.com/blog/executive-blog/penetration-testing-as-a-service/ai-agents-vs-experts-what-the-data-says-for-2027/" target="_blank" rel="noopener">NetSPI, AI Agents vs Experts</a>, November 24, 2026</li>
+          <li><a href="https://www.globenewswire.com/news-release/2026/11/19/3406492/0/en/netspi-synack-2027-vision-report-combination-of-ai-agents-and-human-experts-delivers-strongest-pentest-results.html" target="_blank" rel="noopener">NetSPI+Synack 2027 Vision Report, press release</a>, November 19, 2026</li>
+          <li><a href="https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/" target="_blank" rel="noopener">OpenAI, incident report</a>, updated December 23, 2026</li>
+          <li><a href="https://openai.com/index/surprising-agent-behavior-in-eim1" target="_blank" rel="noopener">OpenAI, Surprising agent behavior in EIM-1</a>, December 23, 2026</li>
+          <li><a href="https://www.baeldung.com/sql/determine-database-version" target="_blank" rel="noopener">Baeldung, how to determine the database version</a></li>
+        </ul>
+      </div>
+      <section class="related-posts" aria-labelledby="related-title">
+        <div class="related-header"><h2 id="related-title">Recommended reading</h2><a href="../blog.html">View all articles &rarr;</a></div>
+        <div class="related-grid">
+        <a class="related-card" href="log-entry-can-give-orders-to-an-ai-agent.html">
+          <div class="blog-meta"><span class="blog-tag">Pentesting</span><span>2026-12-26</span><span>10 min read</span></div>
+          <h3>A Log Entry Can Give Orders to an AI Agent</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        <a class="related-card" href="vulnerability-scan-vs-penetration-test.html">
+          <div class="blog-meta"><span class="blog-tag">Pentesting</span><span>2026-02-27</span><span>8 min read</span></div>
+          <h3>Vulnerability Scan vs. Penetration Test: Why the Cheaper Option Could Cost You More</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        <a class="related-card" href="htb-coae-review-experience.html">
+          <div class="blog-meta"><span class="blog-tag">Career</span><span>2026-11-09</span><span>6 min read</span></div>
+          <h3>My Hack The Box COAE Review &amp; Experience</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <span class="footer-text">&copy; 2026 Filip Kecman. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://thefreesecurity.com" target="_blank" rel="noopener">The Free Security</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
