@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBD49NHJ0B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-MBD49NHJ0B');
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Security headers (best-effort via meta; HSTS/X-Frame-Options need real HTTP headers) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.google-analytics.com https://*.googletagmanager.com; base-uri 'self'; form-action 'self' https://api.web3forms.com" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <title>Kali Linux Had a Backdoor in One Package for a Year | Filip Kecman</title>
+  <meta name="description" content="The anacron package in Kali, Debian testing and Ubuntu 26.10 had a hidden backdoor. How it worked in plain words, six steps to check your Kali, and how to isolate a separate virtual machine for every client." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kecman.co/blog/kali-linux-had-a-backdoor-in-one-package-for-a-year.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:url" content="https://kecman.co/blog/kali-linux-had-a-backdoor-in-one-package-for-a-year.html" />
+  <meta property="og:title" content="Kali Linux Had a Backdoor in One Package for a Year" />
+  <meta property="og:description" content="The anacron package in Kali, Debian testing and Ubuntu 26.10 had a hidden backdoor. How it worked in plain words, six steps to check your Kali, and how to isolate a separate virtual machine for every client." />
+  <meta property="og:image" content="https://kecman.co/kali-anacron-blog.jpg" />
+  <meta property="og:image:alt" content="Three steps. A useful looking feature is added to a Debian package, the package with the backdoor reaches Kali, and one secret file gets full control" />
+  <meta property="article:author" content="Filip Kecman" />
+  <meta property="article:published_time" content="2026-12-28" />
+
+  <meta property="article:section" content="Pentesting" />
+  <meta property="article:tag" content="Kali Linux" />
+  <meta property="article:tag" content="Supply Chain" />
+  <meta property="article:tag" content="Backdoor" />
+  <meta property="article:tag" content="Debian" />
+  <meta property="article:tag" content="Penetration Testing" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Kali Linux Had a Backdoor in One Package for a Year",
+    "author": {
+      "@type": "Person",
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
+    },
+    "datePublished": "2026-12-28",
+    "description": "The anacron package in Kali, Debian testing and Ubuntu 26.10 had a hidden backdoor. How it worked in plain words, six steps to check your Kali, and how to isolate a separate virtual machine for every client.",
+    "publisher": {
+      "@type": "Person",
+      "name": "Filip Kecman"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://kecman.co/blog/kali-linux-had-a-backdoor-in-one-package-for-a-year.html"
+    },
+    "keywords": ["anacron backdoor", "CVE-2026-159651", "Kali Linux", "Debian", "Ubuntu 26.10", "supply chain attack", "open source security", "virtual machine isolation", "defense in depth"]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
+      { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
+      { "@type": "ListItem", "position": 3, "name": "Kali Linux Had a Backdoor in One Package for a Year" }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/inner.css" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="container">
+      <a href="../index.html" class="nav-logo">Filip Kecman</a>
+      <div class="nav-links" id="navLinks">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#approach">Approach</a>
+        <a href="../index.html#certifications">Certs</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#thefreesecurity">TFS</a>
+        <a href="../blog.html" class="active">Blog</a>
+        <a href="../index.html#contact" class="nav-cta">Contact</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- BLOG POST -->
+  <article class="blog-post-page">
+    <div class="container">
+      <div class="blog-post-header">
+        <a href="../blog.html" style="font-size:.85rem; color:var(--text-muted); margin-bottom:24px; display:inline-block;">&larr; Back to Blog</a>
+        <h1>Kali Linux Had a Backdoor in One Package for a Year</h1>
+        <div class="blog-meta">
+          <span class="blog-tag">Pentesting</span>
+          <span>December 2026</span>
+          <span>11 min read</span>
+        </div>
+      </div>
+
+      <div class="blog-post-body">
+
+        <p>
+          For a year and one day, the official Kali Linux repository offered a package with a backdoor inside. The package is called anacron. Kali got the version with the backdoor on December 24, 2025, and the clean one on December 25, 2026.
+        </p>
+        <p>
+          A backdoor is a hidden way in, left there on purpose. This one gave full control over the computer to whoever had one specific file and a way to put it there.
+        </p>
+        <p>
+          It didn’t start in Kali. The code was added to the Debian package, and Kali is built on Debian. Ubuntu 26.10 shipped it too.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../kali-anacron-blog.webp" alt="Three steps. A useful looking feature is added to a Debian package, the package with the backdoor reaches Kali, and one secret file gets full control" width="1200" height="800" style="max-width:100%; height:auto; border-radius:8px;" />
+        </figure>
+        <p>
+          Kali is the system that we, penetration testers, use for work, so this one is about our own tools. The facts here are from what Google, Debian, Kali, Ubuntu and Tenable published, and all the links are at the end. The advice on how to separate the computer you test from is mine, and the settings are from the documentation.
+        </p>
+
+        <h2>What Anacron Does</h2>
+        <p>
+          A computer has small jobs that need to run every day or every week, like cleaning up old files. If your laptop is turned off at that moment, the job is missed. Anacron remembers that and runs the job later, when the laptop is on again.
+        </p>
+        <p>
+          In order to do that, it runs as root. Root is the administrator account on Linux, the one that is allowed to do everything. So whatever anacron decides to run, runs with full control over the computer.
+        </p>
+        <p>
+          The original program is old, its last version is from the year 2000. Since then, Debian has been maintaining its own copy, and other systems take it from there.
+        </p>
+
+        <h2>How It Got In</h2>
+        <p>
+          In November 2025 somebody opened a request in Debian’s public bug tracker. They asked for a new feature: anacron should check if a job script was changed before it runs it. That sounds like a security improvement.
+        </p>
+        <p>
+          The same person then wrote the code for it. In December 2025 it became part of the package, starting with version 2.3-46. The feature was real, and the backdoor was hidden inside of it.
+        </p>
+        <p>
+          Imagine a locksmith who offers to put a better lock on your door. You get the lock, and it works. But behind the plate there is a second keyhole, and only the locksmith has the key.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../kali-anacron-timeline.webp" alt="A square for every day the package with the backdoor was in the Kali repository, from December 24, 2025 to December 25, 2026, when the clean version arrived" width="1000" height="900" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+
+        <h2>The Second Keyhole</h2>
+        <p>
+          To understand the key, you need to know what a hash is. A hash is a fingerprint of a file. If you change one letter in the file, the fingerprint is completely different. And from the fingerprint alone, you can’t get the file back.
+        </p>
+        <p>
+          The new code had one fingerprint hidden in it. It was written inside an error message, where it looked like an example for the user.
+        </p>
+        <p>
+          When anacron started, it also looked into /tmp, the folder for temporary files where every user can write. If there was a file with the right kind of name and the exact size, anacron compared its fingerprint with the hidden one. Any other file was ignored. If they matched, anacron ran the content of that file as root.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../kali-anacron-keyhole.webp" alt="The fingerprint hidden in the source code next to the fingerprints of three files. Two are different and get ignored, one matches and runs as root" width="1000" height="1090" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          The same change also kept this job out of anacron’s log messages. <strong>So the program ran it and didn’t tell you.</strong>
+        </p>
+        <p>
+          Google proved that it works. They replaced the hidden fingerprint with the fingerprint of their own harmless file, and that file ran as root.
+        </p>
+        <p>
+          What was in the original file, nobody knows. Google has only the fingerprint, and their guess is that it was a small first step that starts something bigger.
+        </p>
+
+        <h2>You Still Had to Be Inside</h2>
+        <p>
+          This backdoor doesn’t open your computer to the whole internet. Somebody first needs a way to put a file on it, for example an account on the same machine or a program that is already running there. The vulnerability has a score of 7.0 out of 10, and its number is CVE-2026-159651.
+        </p>
+        <p>
+          But let’s say you download a tool and run it as a normal user. Normally, it can do only what you can do. On a computer with this version of anacron, the person with the right file could go from there to full control.
+        </p>
+
+        <h2>The Package Was Really From Kali</h2>
+        <p>
+          When you install something with apt, your computer checks if the package really comes from the repository and if somebody changed it on the way. That is a good check, and here everything was fine. The package was the real one, from the official place. The backdoor was already in the source code when the package was built.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../kali-anacron-check.webp" alt="The check answers if the package is from the official source and if it was changed on the way. It does not answer if the code inside is honest" width="1000" height="960" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          <strong>The check tells you who the package came from, and nothing about what is inside.</strong>
+        </p>
+        <p>
+          A similar thing happened in 2024 with XZ Utils, a small tool for compression. That backdoor was found because one engineer noticed that logging in to a server took about half a second longer than before. This one was found because Google was reviewing Debian packages.
+        </p>
+
+        <h2>What Is Not Known</h2>
+        <p>
+          It is not known who is behind it. It is also not known if the backdoor was ever used. There are no public reports of an attack, but it was made to hide itself, and the file can be deleted afterwards. So “no reports” is all that anybody can honestly say today.
+        </p>
+        <p>
+          The sources I read also don’t say if Kali installs anacron by default. Tenable confirmed that for the desktop version of Ubuntu 26.10. For Kali, don’t guess. Check it, it takes one minute.
+        </p>
+
+        <h2>How to Check Your Kali</h2>
+        <p>
+          <strong>Step 1. See if anacron is installed.</strong> Open the terminal and type:
+        </p>
+<pre><code>apt-cache policy anacron</code></pre>
+        <p>
+          Look at the line that starts with “Installed”. If it says “(none)”, anacron is not on your system now, and you can go to step 4.
+        </p>
+        <p>
+          <strong>Step 2. Compare the version.</strong> On Kali, everything from 2.3-46 to 2.3-53 has the backdoor. The first clean version after that is 2.3-53.1. On Ubuntu 26.10 the bad version is 2.3-50ubuntu1, and the clean one is 2.3-50ubuntu1.1, so read the number to the end.
+        </p>
+        <p>
+          <strong>Step 3. Update it.</strong> First refresh the list of packages, and then update anacron:
+        </p>
+<pre><code>sudo apt update
+sudo apt install --only-upgrade anacron</code></pre>
+        <p>
+          Then repeat step 1 and check if the version is now 2.3-53.1. If you still get the old one, the server you download from is probably late. Turn anacron off until the clean version arrives:
+        </p>
+<pre><code>sudo systemctl mask --now anacron.timer anacron.service</code></pre>
+        <p>
+          When you get the clean version, turn it back on with this command and restart the computer:
+        </p>
+<pre><code>sudo systemctl unmask anacron.timer anacron.service</code></pre>
+        <p>
+          <strong>Step 4. See if you had it before.</strong> The system keeps a history of installed packages. This command shows every version of anacron that is still in that history:
+        </p>
+<pre><code>zgrep -h ' anacron:' /var/log/dpkg.log*</code></pre>
+        <p>
+          Old history gets deleted after some time, so an empty result is a good sign but not a proof.
+        </p>
+        <p>
+          <strong>Step 5. If you had a bad version, think about who could reach that computer.</strong> The update removes the backdoor, but it doesn’t tell you if somebody used it. Look for files whose names start with “anacron-” in the temporary folder:
+        </p>
+<pre><code>sudo find /tmp -maxdepth 1 -name 'anacron-*'</code></pre>
+        <p>
+          If the command prints nothing, that is again a good sign and not a proof. If it shows a file, don’t open it and don’t restart the computer. Disconnect it from the network and ask somebody who does incident response to look at it.
+        </p>
+        <p>
+          <strong>Step 6. If other people used that computer, or it was open to the internet, start clean.</strong> Install Kali again from a new image, and change the passwords and keys that were stored on the old one.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../kali-anacron-versions.webp" alt="A terminal with the three possible answers. None means it is not on your system now, 2.3-46 to 2.3-53 has the backdoor, 2.3-53.1 is clean" width="1000" height="1010" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          If you use Debian 12, Debian 13 or a long term support version of Ubuntu, this version of anacron never reached you.
+        </p>
+
+        <h2>Think Before You Install</h2>
+        <p>
+          Install tools only from the official Kali source. This story shows that even the official source can bring you something bad, but it is still the best place you have. The code there is public, and that is why Google could review it.
+        </p>
+        <p>
+          A lot of new tools are made really fast now, and people ship them every day. My advice is to check a tool well and think twice before you install it, because there will be more and more cases like this one.
+        </p>
+        <p>
+          This is true for random tools, and it is also true for skills for Claude, which are small packages of instructions and code that you add to an AI. Anthropic, the company behind Claude, says in its own documentation to use only the ones you made yourself or got from them, and to treat them like installing software.
+        </p>
+
+        <h2>A Separate Machine for Every Client</h2>
+        <p>
+          A penetration tester’s computer is an interesting target. It has access to the client’s systems, and it can hold passwords and notes about vulnerabilities that are not fixed yet.
+        </p>
+        <p>
+          That is why I recommend a separate virtual machine for every client, isolated as well as possible. A virtual machine is a computer inside your computer. If one of them gets compromised, the attacker sees one client, and not all of them.
+        </p>
+        <p>
+          Let’s say you use VMware Workstation. These are the basics:
+        </p>
+        <ol>
+          <li>Make a new virtual machine for every client, from the official Kali image. Kali publishes a checksum for every image, so compare it with the one you downloaded.</li>
+          <li>Change the default password. On the ready made Kali machines both the user and the password are “kali”.</li>
+          <li>Turn off copy and paste and drag and drop between the machine and your real computer. Both are on by default. Open VM, then Settings, then the Options tab, choose Guest Isolation, deselect both and click OK.</li>
+          <li>Don’t use shared folders. They are a direct path to the files on your real computer.</li>
+          <li>Set the network to network address translation (NAT). With the bridged setting, other computers on the network can reach your machine directly. Use bridged only when the test needs it.</li>
+          <li>Update everything before the test starts, check that your tools work, and then take a snapshot, a saved state you can return to. Kali’s documentation says not to update in the middle of an engagement.</li>
+          <li>When the project is over, and you have handed over everything you need to, delete the whole machine together with its snapshots.</li>
+        </ol>
+        <p>
+          If you want to go further, these three are worth your time:
+        </p>
+        <ol>
+          <li>Encrypt the virtual machine. If somebody steals the laptop or copies the files, they can’t open it without the password. If you lose that password, VMware can’t get it back for you.</li>
+          <li>Turn off 3D graphics and every device you don’t use. Everything that connects the virtual machine with your real computer is one more thing that can break.</li>
+          <li>Run only one client’s machine at a time, and keep in it only the passwords and keys you need for that job.</li>
+        </ol>
+        <figure style="margin: 40px 0;">
+          <img src="../kali-anacron-machines.webp" alt="Two virtual machines, one per client, separated from the real computer. Copy and paste, drag and drop and shared folders are turned off" width="1000" height="1050" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          Also update VMware itself, because the wall between the two computers can have a hole too. On December 17 Broadcom, the company behind VMware, fixed three critical vulnerabilities that let an administrator inside the virtual machine run code on the real computer. An administrator inside is exactly what a backdoor like this one gives you. The fix for Workstation is version 26H2. One of the three needs 3D graphics turned on, and one needs shared folders.
+        </p>
+        <p>
+          In VirtualBox the idea is the same. Its documentation gives similar warnings about the clipboard, shared folders and bridged networks.
+        </p>
+
+        <h2>Something Will Break</h2>
+        <p>
+          All of this has a name, defense in depth. It means that you put your security in layers, and you don’t count on any of them to be perfect.
+        </p>
+        <p>
+          Because at some point, something will break. It is inevitable. Maybe it will be a package from the official source, like here, or a tool you installed in a hurry. <strong>The point is to keep the damage as small as possible, and to make it as hard as possible for the attacker to get to the data that is worth something.</strong>
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../kali-anacron-layers.webp" alt="Four layers around the client’s data. Think before you install, one machine per client, an isolated machine, and little data on it. The attack gets through two and stops at the third" width="1000" height="1180" style="max-width:100%; height:auto; border-radius:8px;" loading="lazy" />
+        </figure>
+        <p>
+          In March I wrote about <a href="axios-supply-chain-attack.html">a popular JavaScript package called Axios that was compromised</a>. It is the same problem in a different place. We trust a package, and that trust is what gets attacked.
+        </p>
+        <p>
+          How do you separate your clients on the computer you test from, and what would an attacker find if one of those machines got compromised?
+        </p>
+        <p>
+          Thanks for reading. If this was useful, there is more on the blog, and more coming.
+        </p>
+        <p>
+          I’m Filip Kecman, a penetration tester and security researcher. I write about what I test with my own hands, what I learn along the way, and the security news I think is worth explaining.
+        </p>
+        <p>
+          If you want to talk about any of this, connect with me on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>. If you have an idea for a collaboration, or you need a penetration test, reach out through <a href="../index.html#contact">kecman.co</a>.
+        </p>
+
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://www.openwall.com/lists/oss-security/2026/12/24/12" target="_blank" rel="noopener">Google Security on the oss-security mailing list</a>, December 24, 2026</li>
+          <li><a href="https://www.openwall.com/lists/oss-security/2026/12/24/20" target="_blank" rel="noopener">Debian’s reply with the fix</a>, December 24, 2026</li>
+          <li><a href="https://security-tracker.debian.org/tracker/CVE-2026-159651" target="_blank" rel="noopener">Debian security tracker, CVE-2026-159651</a></li>
+          <li><a href="https://pkg.kali.org/pkg/anacron" target="_blank" rel="noopener">Kali package tracker, anacron</a></li>
+          <li><a href="https://ubuntu.com/security/notices/USN-9926-1" target="_blank" rel="noopener">Ubuntu security notice USN-9926-1</a>, December 25, 2026</li>
+          <li><a href="https://www.tenable.com/blog/cve-2026-159651-frequently-asked-questions-about-the-anacron-supply-chain-backdoor" target="_blank" rel="noopener">Tenable, questions and answers about the anacron backdoor</a></li>
+          <li><a href="https://www.openwall.com/lists/oss-security/2026/12/25/6" target="_blank" rel="noopener">Florian Weimer on the age of the original program</a>, December 25, 2026</li>
+          <li><a href="https://www.openwall.com/lists/oss-security/2026/12/24/24" target="_blank" rel="noopener">Apiiro on the traces it leaves</a>, December 24, 2026</li>
+          <li><a href="https://labs.cloudsecurityalliance.org/research/csa-research-note-debian-anacron-backdoor-20261226-csa-style/" target="_blank" rel="noopener">Cloud Security Alliance, research note</a>, December 26, 2026</li>
+          <li><a href="https://www.kali.org/docs/general-use/updating-kali" target="_blank" rel="noopener">Kali documentation, updating Kali</a></li>
+          <li><a href="https://www.kali.org/docs/introduction/download-official-kali-linux-images/" target="_blank" rel="noopener">Kali documentation, downloading official images</a></li>
+          <li><a href="https://www.kali.org/docs/virtualization/import-premade-vmware/" target="_blank" rel="noopener">Kali documentation, ready made VMware machine</a></li>
+          <li><a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/workstation-pro/26H1/using-vmware-workstation-pro/creating-virtual-machines-in-workstation-user-guide/preparing-to-create-a-new-virtual-machine/selecting-the-network-connection-type-for-a-virtual-machine.html" target="_blank" rel="noopener">VMware documentation, network connection types</a></li>
+          <li><a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/workstation-pro/17-0/using-vmware-workstation-pro/using-virtual-machines-in-workstation-pro-user-guide/transferring-files-and-text-in-workstation/using-the-drag-and-drop-feature/disable-the-drag-and-drop-feature.html" target="_blank" rel="noopener">VMware documentation, turning off drag and drop</a></li>
+          <li><a href="https://docs.vmware.com/en/VMware-Workstation-Pro/15.0/com.vmware.ws.using.doc/GUID-DB9AD26E-C0E2-4D29-AF9F-E01D4F47E32A.html" target="_blank" rel="noopener">VMware documentation, turning off copy and paste</a></li>
+          <li><a href="https://techdocs.broadcom.com/us/en/vmware-cis/desktop-hypervisors/workstation-pro/17-0/using-vmware-workstation-pro/configuring-and-managing-virtual-machines/encrypting-and-restricting-virtual-machines-ws-guide.html" target="_blank" rel="noopener">VMware documentation, encrypting virtual machines</a></li>
+          <li><a href="https://forethreat.com/news/vmware-vmsa-2026-0012-esx-vcenter-workstation-fusion-critical-vm-escape/" target="_blank" rel="noopener">ForeThreat on the VMware fixes, VMSA-2026-0012</a>, December 17, 2026</li>
+          <li><a href="https://docs.oracle.com/en/virtualization/virtualbox/7.2/user/Security.html" target="_blank" rel="noopener">VirtualBox documentation, security guide</a></li>
+          <li><a href="https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview" target="_blank" rel="noopener">Claude documentation, security of skills</a></li>
+          <li><a href="https://csrc.nist.gov/glossary/term/defense_in_depth" target="_blank" rel="noopener">NIST, definition of defense in depth</a></li>
+          <li><a href="https://www.openwall.com/lists/oss-security/2024/03/29/4" target="_blank" rel="noopener">Andres Freund on the XZ backdoor</a>, March 29, 2024</li>
+        </ul>
+      </div>
+      <section class="related-posts" aria-labelledby="related-title">
+        <div class="related-header"><h2 id="related-title">Recommended reading</h2><a href="../blog.html">View all articles &rarr;</a></div>
+        <div class="related-grid">
+        <a class="related-card" href="axios-supply-chain-attack.html">
+          <div class="blog-meta"><span class="blog-tag">Pentesting</span><span>2026-03-31</span><span>13 min read</span></div>
+          <h3>Supply Chain Attacks in Modern Software Development: The Axios Incident</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        <a class="related-card" href="ai-has-to-prove-what-it-finds.html">
+          <div class="blog-meta"><span class="blog-tag">Pentesting</span><span>2026-12-27</span><span>9 min read</span></div>
+          <h3>AI Has to Prove What It Finds</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        <a class="related-card" href="log-entry-can-give-orders-to-an-ai-agent.html">
+          <div class="blog-meta"><span class="blog-tag">Pentesting</span><span>2026-12-26</span><span>10 min read</span></div>
+          <h3>A Log Entry Can Give Orders to an AI Agent</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <span class="footer-text">&copy; 2026 Filip Kecman. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://thefreesecurity.com" target="_blank" rel="noopener">The Free Security</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
