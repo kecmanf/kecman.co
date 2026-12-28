@@ -18,18 +18,24 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-  <title>Supply Chain Attacks in Modern Software Development: The Axios Incident | Filip Kecman</title>
-  <meta name="description" content="Axios, with 83 million weekly downloads, was compromised. Versions 1.14.1 and 0.30.4 silently installed a RAT via a postinstall hook. Here is how to check if your machine is affected and what to do." />
+  <title>Axios npm Attack: How to Check Your Machine | Filip Kecman</title>
+  <meta name="description" content="Axios versions 1.14.1 and 0.30.4 on npm installed malware. How the supply chain attack worked, how to check your machine and what to do next." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/axios-supply-chain-attack.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/axios-supply-chain-attack.html" />
   <meta property="og:title" content="Supply Chain Attacks in Modern Software Development: The Axios Incident" />
-  <meta property="og:description" content="Axios, with 83 million weekly downloads, was compromised. Versions 1.14.1 and 0.30.4 silently installed a RAT via a postinstall hook. Here is how to check if your machine is affected and what to do." />
+  <meta property="og:description" content="Axios versions 1.14.1 and 0.30.4 on npm installed malware. How the supply chain attack worked, how to check your machine and what to do next." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta property="og:image:width" content="3808" />
+  <meta property="og:image:height" content="5712" />
+  <meta property="og:image:alt" content="Filip Kecman" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-03-31" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Pentesting" />
   <meta property="article:tag" content="Supply Chain Attack" />
@@ -37,6 +43,12 @@
   <meta property="article:tag" content="Axios" />
   <meta property="article:tag" content="Incident Response" />
   <meta property="article:tag" content="AI Coding Agents" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Supply Chain Attacks in Modern Software Development: The Axios Incident" />
+  <meta name="twitter:description" content="Axios versions 1.14.1 and 0.30.4 on npm installed malware. How the supply chain attack worked, how to check your machine and what to do next." />
+  <meta name="twitter:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta name="twitter:image:alt" content="Filip Kecman" />
 
   <script type="application/ld+json">
   {
@@ -46,19 +58,43 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-03-31",
-    "description": "Axios, with 83 million weekly downloads, was compromised. Versions 1.14.1 and 0.30.4 silently installed a RAT via a postinstall hook. Here is how to check if your machine is affected and what to do.",
+    "dateModified": "2026-12-28",
+    "description": "Axios versions 1.14.1 and 0.30.4 on npm installed malware. How the supply chain attack worked, how to check your machine and what to do next.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/filip-kecman.jpg",
+      "width": 3808,
+      "height": 5712
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/axios-supply-chain-attack.html"
     },
-    "keywords": ["supply chain attack", "npm", "axios", "postinstall", "RAT", "incident response", "AI coding agents", "Claude Code", "developer security"]
+    "keywords": [
+      "supply chain attack",
+      "npm",
+      "axios",
+      "postinstall",
+      "RAT",
+      "incident response",
+      "AI coding agents",
+      "Claude Code",
+      "developer security"
+    ],
+    "inLanguage": "en",
+    "articleSection": "Pentesting"
   }
   </script>
 
@@ -70,6 +106,71 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "Supply Chain Attacks in Modern Software Development: The Axios Incident" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Which Axios versions were compromised?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Versions 1.14.1 and 0.30.4. In March 2026 somebody got access to a maintainer account on npm, the package registry for JavaScript, and published those two versions. They added a package called plain-crypto-js, which ran a remote access trojan (RAT) on the computer that installed it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I check if my project was affected by the Axios attack?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Run npm ls axios in the project and look for 1.14.1 or 0.30.4. Then run npm ls plain-crypto-js. Also search your lock files (package-lock.json, yarn.lock or pnpm-lock.yaml) for the same names. If plain-crypto-js shows up anywhere, treat the machine as compromised."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What should I do if I installed a malicious Axios version?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Assume that the whole machine is compromised, and do not tell yourself that the script probably did not run. Replace every secret that was on it: Secure Shell (SSH) keys, cloud credentials, application programming interface (API) tokens and the values in .env files. Log out of all your browser sessions, and check your cloud accounts for access you do not recognize."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is a software supply chain attack?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is an attack on something your code depends on. The attacker compromises a library, a tool or a process that you trust, and the malicious code reaches you through a normal install. One compromised package can hit millions of developers at the same time."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How did the Axios malware run without anybody opening it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Through a postinstall script, which npm runs automatically after it installs a package. The developer only had to run npm install, the same as any other day. The script then tried to delete its own traces, so it was harder to notice."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can AI coding tools install a malicious npm package?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Tools that write code for you can also run npm install in the background without asking you. If one of those packages has a malicious postinstall script, it runs on your machine, next to your keys, tokens and .env files. If you use such a tool, check what it installed."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can I protect my project from npm supply chain attacks?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Set ignore-scripts=true in your .npmrc file and allow scripts only for packages you have reviewed. Use exact versions, commit your lock files, and check your dependencies regularly with npm audit. Turn on two factor authentication (2FA) for your npm account too, because this attack started with one maintainer account."
+        }
+      }
     ]
   }
   </script>
@@ -277,6 +378,37 @@ grep '"version": "1.14.1"' package-lock.json</code></pre>
         <p>
           The trust model of open-source package management is fundamentally broken when a single compromised npm account can push malicious code to 83 million weekly downloads. Until that changes at the ecosystem level, the responsibility falls on individual developers to audit what they are running.
         </p>
+        <h2>Frequently Asked Questions</h2>
+        <h3>Which Axios versions were compromised?</h3>
+        <p>
+          Versions 1.14.1 and 0.30.4. In March 2026 somebody got access to a maintainer account on npm, the package registry for JavaScript, and published those two versions. They added a package called plain-crypto-js, which ran a remote access trojan (RAT) on the computer that installed it.
+        </p>
+        <h3>How do I check if my project was affected by the Axios attack?</h3>
+        <p>
+          Run <code>npm ls axios</code> in the project and look for 1.14.1 or 0.30.4. Then run <code>npm ls plain-crypto-js</code>. Also search your lock files (package-lock.json, yarn.lock or pnpm-lock.yaml) for the same names. If plain-crypto-js shows up anywhere, treat the machine as compromised.
+        </p>
+        <h3>What should I do if I installed a malicious Axios version?</h3>
+        <p>
+          Assume that the whole machine is compromised, and do not tell yourself that the script probably did not run. Replace every secret that was on it: Secure Shell (SSH) keys, cloud credentials, application programming interface (API) tokens and the values in .env files. Log out of all your browser sessions, and check your cloud accounts for access you do not recognize.
+        </p>
+        <h3>What is a software supply chain attack?</h3>
+        <p>
+          It is an attack on something your code depends on. The attacker compromises a library, a tool or a process that you trust, and the malicious code reaches you through a normal install. One compromised package can hit millions of developers at the same time.
+        </p>
+        <h3>How did the Axios malware run without anybody opening it?</h3>
+        <p>
+          Through a postinstall script, which npm runs automatically after it installs a package. The developer only had to run npm install, the same as any other day. The script then tried to delete its own traces, so it was harder to notice.
+        </p>
+        <h3>Can AI coding tools install a malicious npm package?</h3>
+        <p>
+          Yes. Tools that write code for you can also run npm install in the background without asking you. If one of those packages has a malicious postinstall script, it runs on your machine, next to your keys, tokens and .env files. If you use such a tool, check what it installed.
+        </p>
+        <h3>How can I protect my project from npm supply chain attacks?</h3>
+        <p>
+          Set <code>ignore-scripts=true</code> in your .npmrc file and allow scripts only for packages you have reviewed. Use exact versions, commit your lock files, and check your dependencies regularly with <code>npm audit</code>. Turn on two factor authentication (2FA) for your npm account too, because this attack started with one maintainer account.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           If you want to talk through your project's dependency security posture or get a second pair of eyes on your CI/CD pipeline, reach out on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a> or through the <a href="../index.html#contact">contact form</a>.
         </p>

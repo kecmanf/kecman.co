@@ -19,18 +19,23 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <title>Social Engineering and the Human Element, Part 1 | Filip Kecman</title>
-  <meta name="description" content="Applications keep getting harder to break, but people stay the weakest link. Part 1 of my research series on social engineering, simulated humans and why new applications carry a new attack vector." />
+  <meta name="description" content="What social engineering is, why people stay the weakest link, and why AI can be tricked the same way. Direct and indirect prompt injection explained." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/social-engineering-human-element-part-1.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/social-engineering-human-element-part-1.html" />
   <meta property="og:title" content="Social Engineering and the Human Element, Part 1" />
-  <meta property="og:description" content="Applications keep getting harder to break, but people stay the weakest link. Part 1 of my research series on social engineering, simulated humans and why new applications carry a new attack vector." />
+  <meta property="og:description" content="What social engineering is, why people stay the weakest link, and why AI can be tricked the same way. Direct and indirect prompt injection explained." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/social-engineering-wall-and-door.jpg" />
+  <meta property="og:image:width" content="1733" />
+  <meta property="og:image:height" content="907" />
   <meta property="og:image:alt" content="A solid fortress wall with a person at an ordinary door in its side, and an arrow leading around the wall to that door" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-11-12" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Research" />
   <meta property="article:tag" content="Social Engineering" />
@@ -38,6 +43,12 @@
   <meta property="article:tag" content="AI Security" />
   <meta property="article:tag" content="Penetration Testing" />
   <meta property="article:tag" content="Security Research" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Social Engineering and the Human Element, Part 1" />
+  <meta name="twitter:description" content="What social engineering is, why people stay the weakest link, and why AI can be tricked the same way. Direct and indirect prompt injection explained." />
+  <meta name="twitter:image" content="https://kecman.co/social-engineering-wall-and-door.jpg" />
+  <meta name="twitter:image:alt" content="A solid fortress wall with a person at an ordinary door in its side, and an arrow leading around the wall to that door" />
 
   <script type="application/ld+json">
   {
@@ -47,19 +58,40 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-11-12",
-    "description": "Applications keep getting harder to break, but people stay the weakest link. Part 1 of my research series on social engineering, simulated humans and why new applications carry a new attack vector.",
+    "dateModified": "2026-12-28",
+    "description": "What social engineering is, why people stay the weakest link, and why AI can be tricked the same way. Direct and indirect prompt injection explained.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/social-engineering-wall-and-door.jpg",
+      "width": 1733,
+      "height": 907
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/social-engineering-human-element-part-1.html"
     },
-    "keywords": ["social engineering", "human element in security", "prompt injection", "indirect prompt injection", "AI security", "attack surface"]
+    "keywords": [
+      "social engineering",
+      "human element in security",
+      "prompt injection",
+      "indirect prompt injection",
+      "AI security",
+      "attack surface"
+    ],
+    "inLanguage": "en",
+    "articleSection": "Research"
   }
   </script>
 
@@ -71,6 +103,71 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "Social Engineering and the Human Element, Part 1" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is social engineering in cyber security?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is getting a person to give up access, information or trust by working on the person. A phishing email, a phone call from a fake help desk and a friendly stranger who asks you to hold the office door are all examples. The attacker never touches the technology."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why are people the weakest link in security?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Because there is no patch for a person. You can test and fix an application, and then test it again. People can be rushed, flattered, scared or simply trusted, and that will not change. Every penetration tester learns this early."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the difference between direct and indirect prompt injection?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In a direct prompt injection, the attacker types instructions straight into the AI. In an indirect one, the attacker leaves them in something the AI will read later, like an email, a web page or a document. Think of a front desk. The first one is a stranger who walks up and asks, and the second one is a note left on the desk."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can AI be tricked the same way as a person?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. An AI model reasons in language, so it can be persuaded and led, and it reacts to context the way a person does. In a lot of ways it is a simulation of a human. It can be secured, but it is very hard, because the weakness is the same one people have."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I protect an application that uses AI?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Treat everything the model reads as untrusted input. Give every tool it can call only the access it needs, and check what the model claims against the real system before anyone acts on it. Train the people too, because they are still the other half of the problem."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does adding AI to an application create new security risks?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. An application that had no AI before had no AI risk before, and now it does. It sits on top of everything that was already there: the web part, the mobile application, the network and the application programming interface (API). The old problems do not go away."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Will AI replace penetration testers?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "I do not think that the number of jobs is getting smaller. Parts of the work, like web and mobile testing, will probably be automated, because the steps follow a pattern. AI is a tool that can replace you if you are not using it, so use it. Maybe I’m right, maybe I’m wrong."
+        }
+      }
     ]
   }
   </script>
@@ -209,6 +306,37 @@
           This is part one. Where in your own applications has AI been added recently, and has anyone tested it as an attack vector?
         </p>
 
+        <h2>Frequently Asked Questions</h2>
+        <h3>What is social engineering in cyber security?</h3>
+        <p>
+          It is getting a person to give up access, information or trust by working on the person. A phishing email, a phone call from a fake help desk and a friendly stranger who asks you to hold the office door are all examples. The attacker never touches the technology.
+        </p>
+        <h3>Why are people the weakest link in security?</h3>
+        <p>
+          Because there is no patch for a person. You can test and fix an application, and then test it again. People can be rushed, flattered, scared or simply trusted, and that will not change. Every penetration tester learns this early.
+        </p>
+        <h3>What is the difference between direct and indirect prompt injection?</h3>
+        <p>
+          In a direct prompt injection, the attacker types instructions straight into the AI. In an indirect one, the attacker leaves them in something the AI will read later, like an email, a web page or a document. Think of a front desk. The first one is a stranger who walks up and asks, and the second one is a note left on the desk.
+        </p>
+        <h3>Can AI be tricked the same way as a person?</h3>
+        <p>
+          Yes. An AI model reasons in language, so it can be persuaded and led, and it reacts to context the way a person does. In a lot of ways it is a simulation of a human. It can be secured, but it is very hard, because the weakness is the same one people have.
+        </p>
+        <h3>How do I protect an application that uses AI?</h3>
+        <p>
+          Treat everything the model reads as untrusted input. Give every tool it can call only the access it needs, and check what the model claims against the real system before anyone acts on it. Train the people too, because they are still the other half of the problem.
+        </p>
+        <h3>Does adding AI to an application create new security risks?</h3>
+        <p>
+          Yes. An application that had no AI before had no AI risk before, and now it does. It sits on top of everything that was already there: the web part, the mobile application, the network and the application programming interface (API). The old problems do not go away.
+        </p>
+        <h3>Will AI replace penetration testers?</h3>
+        <p>
+          I do not think that the number of jobs is getting smaller. Parts of the work, like web and mobile testing, will probably be automated, because the steps follow a pattern. AI is a tool that can replace you if you are not using it, so use it. Maybe I’m right, maybe I’m wrong.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           Thanks for reading. If this was useful, there is more on the blog, and more coming.
         </p>

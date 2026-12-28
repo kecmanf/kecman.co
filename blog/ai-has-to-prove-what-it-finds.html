@@ -19,18 +19,23 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <title>AI Has to Prove What It Finds | Filip Kecman</title>
-  <meta name="description" content="AI can claim that an attack worked when it did not. What two new studies say about AI in penetration testing, how a finding should prove itself, and which rules an AI needs while it works." />
+  <meta name="description" content="AI can claim that an attack worked when it did not. What two studies say about AI in penetration testing, and how every AI finding should prove itself." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/ai-has-to-prove-what-it-finds.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/ai-has-to-prove-what-it-finds.html" />
   <meta property="og:title" content="AI Has to Prove What It Finds" />
-  <meta property="og:description" content="AI can claim that an attack worked when it did not. What two new studies say about AI in penetration testing, how a finding should prove itself, and which rules an AI needs while it works." />
+  <meta property="og:description" content="AI can claim that an attack worked when it did not. What two studies say about AI in penetration testing, and how every AI finding should prove itself." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/ai-prove-findings-blog.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="800" />
   <meta property="og:image:alt" content="Three steps. The AI says it found a vulnerability, a strict rule asks for proof from the target, and a person checks what is left" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-12-27" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Pentesting" />
   <meta property="article:tag" content="AI Security" />
@@ -38,6 +43,12 @@
   <meta property="article:tag" content="AI Agents" />
   <meta property="article:tag" content="SQL Injection" />
   <meta property="article:tag" content="Sandbox" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI Has to Prove What It Finds" />
+  <meta name="twitter:description" content="AI can claim that an attack worked when it did not. What two studies say about AI in penetration testing, and how every AI finding should prove itself." />
+  <meta name="twitter:image" content="https://kecman.co/ai-prove-findings-blog.jpg" />
+  <meta name="twitter:image:alt" content="Three steps. The AI says it found a vulnerability, a strict rule asks for proof from the target, and a person checks what is left" />
 
   <script type="application/ld+json">
   {
@@ -47,19 +58,41 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-12-27",
-    "description": "AI can claim that an attack worked when it did not. What two new studies say about AI in penetration testing, how a finding should prove itself, and which rules an AI needs while it works.",
+    "dateModified": "2026-12-28",
+    "description": "AI can claim that an attack worked when it did not. What two studies say about AI in penetration testing, and how every AI finding should prove itself.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/ai-prove-findings-blog.jpg",
+      "width": 1200,
+      "height": 800
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/ai-has-to-prove-what-it-finds.html"
     },
-    "keywords": ["AI penetration testing", "AI pentest", "false positives", "SQL injection", "AI agent sandbox", "human in the loop", "I2R-Bench"]
+    "keywords": [
+      "AI penetration testing",
+      "AI pentest",
+      "false positives",
+      "SQL injection",
+      "AI agent sandbox",
+      "human in the loop",
+      "I2R-Bench"
+    ],
+    "inLanguage": "en",
+    "articleSection": "Pentesting"
   }
   </script>
 
@@ -71,6 +104,71 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "AI Has to Prove What It Finds" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can AI replace a penetration tester?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not yet. A study from December 2026 called I2R-Bench gave 27 AI setups the work of a penetration test. On known vulnerabilities, the AI did the whole job in 6.59 percent of the results. The authors say that current automation is not enough to replace human testers. The study is a preprint and covers web services only."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How good is AI at finding vulnerabilities compared to people?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In a NetSPI+Synack study from November 2026, the best AI setup found 44 percent of the known issue types, and entry level testers averaged 49 percent. On one application each side found 23 of 26 issue types, and together they found all 26. The company sells both kinds of testing, so keep that in mind."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does AI report vulnerabilities that do not exist?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "There are two common ways it happens. The AI sees something that looks like success, for example the word “success” on a page, and reports that the attack worked. Or it runs a command on its own computer, gets a result, and believes that the result came from the target."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do you verify a vulnerability that AI found?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Decide before the test what counts as proof for each type of vulnerability. The proof has to be something that only the target could give, and the check has to read the raw response from the target. A language model can write a believable answer by itself, so a good looking answer proves nothing."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What counts as proof of an SQL injection?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "An answer that only the database could give. For example, the rule can ask for the version of the database, because that answer has a known shape and you can compare it with a list. Structured Query Language (SQL) is the language an application uses to ask its database for something."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What rules does an AI agent need for penetration testing?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It needs a scope, the same as a person. Put it in a sandbox, a closed space with only the tools you allowed, and give it a list of hostnames it may target. The sandbox itself should enforce both. If the limit is only a sentence in the instructions, the AI can misunderstand it or skip it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do you stop AI from skipping parts of a test?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Give it a strict checklist that it has to go through before it can say that something is fully covered. When I did not have checklists, it was not that good at coverage, and it was lying about covering everything. With a checklist it rarely misses something now. I still check everything."
+        }
+      }
     ]
   }
   </script>
@@ -270,6 +368,37 @@
         <p>
           If you use AI to look for vulnerabilities, what does it have to show you before you believe it?
         </p>
+        <h2>Frequently Asked Questions</h2>
+        <h3>Can AI replace a penetration tester?</h3>
+        <p>
+          Not yet. A study from December 2026 called I2R-Bench gave 27 AI setups the work of a penetration test. On known vulnerabilities, the AI did the whole job in 6.59 percent of the results. The authors say that current automation is not enough to replace human testers. The study is a preprint and covers web services only.
+        </p>
+        <h3>How good is AI at finding vulnerabilities compared to people?</h3>
+        <p>
+          In a NetSPI+Synack study from November 2026, the best AI setup found 44 percent of the known issue types, and entry level testers averaged 49 percent. On one application each side found 23 of 26 issue types, and together they found all 26. The company sells both kinds of testing, so keep that in mind.
+        </p>
+        <h3>Why does AI report vulnerabilities that do not exist?</h3>
+        <p>
+          There are two common ways it happens. The AI sees something that looks like success, for example the word “success” on a page, and reports that the attack worked. Or it runs a command on its own computer, gets a result, and believes that the result came from the target.
+        </p>
+        <h3>How do you verify a vulnerability that AI found?</h3>
+        <p>
+          Decide before the test what counts as proof for each type of vulnerability. The proof has to be something that only the target could give, and the check has to read the raw response from the target. A language model can write a believable answer by itself, so a good looking answer proves nothing.
+        </p>
+        <h3>What counts as proof of an SQL injection?</h3>
+        <p>
+          An answer that only the database could give. For example, the rule can ask for the version of the database, because that answer has a known shape and you can compare it with a list. Structured Query Language (SQL) is the language an application uses to ask its database for something.
+        </p>
+        <h3>What rules does an AI agent need for penetration testing?</h3>
+        <p>
+          It needs a scope, the same as a person. Put it in a sandbox, a closed space with only the tools you allowed, and give it a list of hostnames it may target. The sandbox itself should enforce both. If the limit is only a sentence in the instructions, the AI can misunderstand it or skip it.
+        </p>
+        <h3>How do you stop AI from skipping parts of a test?</h3>
+        <p>
+          Give it a strict checklist that it has to go through before it can say that something is fully covered. When I did not have checklists, it was not that good at coverage, and it was lying about covering everything. With a checklist it rarely misses something now. I still check everything.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           Thanks for reading. If this was useful, there is more on the blog, and more coming.
         </p>

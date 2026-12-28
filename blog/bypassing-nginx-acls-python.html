@@ -19,23 +19,35 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <title>Bypassing Nginx ACLs in Python Applications | Filip Kecman</title>
-  <meta name="description" content="How a trailing tab character can bypass Nginx regex ACLs when Python's .strip() normalizes the URL after the security check has already passed. A classic parser differential vulnerability." />
+  <meta name="description" content="How a whitespace character gets past an Nginx access rule when Python cleans the URL after the check. How the bypass works and how to fix it." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/bypassing-nginx-acls-python.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/bypassing-nginx-acls-python.html" />
   <meta property="og:title" content="Bypassing Nginx ACLs in Python Applications" />
-  <meta property="og:description" content="How a trailing tab character can bypass Nginx regex ACLs when Python's .strip() normalizes the URL after the security check has already passed." />
+  <meta property="og:description" content="How a whitespace character gets past an Nginx access rule when Python cleans the URL after the check. How the bypass works and how to fix it." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta property="og:image:width" content="3808" />
+  <meta property="og:image:height" content="5712" />
+  <meta property="og:image:alt" content="Filip Kecman" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-01-27" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Web Security" />
   <meta property="article:tag" content="Penetration Testing" />
   <meta property="article:tag" content="Nginx" />
   <meta property="article:tag" content="Python" />
   <meta property="article:tag" content="Web Security" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Bypassing Nginx ACLs in Python Applications" />
+  <meta name="twitter:description" content="How a whitespace character gets past an Nginx access rule when Python cleans the URL after the check. How the bypass works and how to fix it." />
+  <meta name="twitter:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta name="twitter:image:alt" content="Filip Kecman" />
 
   <script type="application/ld+json">
   {
@@ -45,19 +57,39 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-01-27",
-    "description": "How a trailing tab character can bypass Nginx regex ACLs when Python's .strip() normalizes the URL after the security check has already passed.",
+    "dateModified": "2026-12-28",
+    "description": "How a whitespace character gets past an Nginx access rule when Python cleans the URL after the check. How the bypass works and how to fix it.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/filip-kecman.jpg",
+      "width": 3808,
+      "height": 5712
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/bypassing-nginx-acls-python.html"
     },
-    "keywords": ["Nginx ACL bypass", "parser differential", "Python Flask security", "penetration testing", "web application security"]
+    "keywords": [
+      "Nginx ACL bypass",
+      "parser differential",
+      "Python Flask security",
+      "penetration testing",
+      "web application security"
+    ],
+    "inLanguage": "en",
+    "articleSection": "Web Security"
   }
   </script>
 
@@ -69,6 +101,55 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "Bypassing Nginx ACLs in Python Applications" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is a parser differential vulnerability?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It happens when two systems read the same input differently. For example, Nginx checks an address and sees one thing, and the Python application behind it cleans that address and sees another. The security check passes on the first version, and the application uses the second one."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can an Nginx access control list (ACL) be bypassed?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, if it depends on an exact regular expression match and the application behind it changes the address afterwards. One whitespace character at the end can make the address different for Nginx. If the Python code then removes that character, the user ends up on the page that was supposed to be blocked."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why is Python strip() risky for a URL check?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Because it removes much more than spaces. It also removes tabs, line breaks, form feeds, a group of separator characters and the non breaking space. If it runs after the security check, it can turn an address that passed the check into the one that was supposed to be blocked."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I block an admin page in Nginx more safely?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Do not rely on a regular expression that has to match the address exactly. Use a prefix match like location /admin, which also catches the address when something is added at the end. In the application, reject the request if the address has control characters that should not be there."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should I clean or reject a URL with strange characters?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reject it. If the address contains control characters that should not be there, return 400 Bad Request. If you silently remove them and continue, the application can end up working with a different address than the one the proxy checked."
+        }
+      }
     ]
   }
   </script>
@@ -185,7 +266,7 @@ def sanitize_path():
         <p>Running this locally shows the issue is broader than just tabs.</p>
 
         <figure style="text-align:center; margin: 32px 0;">
-          <img src="../running_the_script.webp" alt="Running the whitespace fuzzing script" style="max-width: 100%; border-radius: 8px;" loading="lazy" />
+          <img width="720" height="523" src="../running_the_script.webp" alt="Running the whitespace fuzzing script" style="max-width: 100%; border-radius: 8px; height: auto;" loading="lazy" />
         </figure>
 
         <p>Python strips the following:</p>
@@ -222,6 +303,29 @@ def sanitize_path():
           In your backend, if a URL contains unexpected control characters, reject the request (return 400 Bad Request) rather than silently stripping them and processing the request.
         </p>
 
+        <h2>Frequently Asked Questions</h2>
+        <h3>What is a parser differential vulnerability?</h3>
+        <p>
+          It happens when two systems read the same input differently. For example, Nginx checks an address and sees one thing, and the Python application behind it cleans that address and sees another. The security check passes on the first version, and the application uses the second one.
+        </p>
+        <h3>Can an Nginx access control list (ACL) be bypassed?</h3>
+        <p>
+          Yes, if it depends on an exact regular expression match and the application behind it changes the address afterwards. One whitespace character at the end can make the address different for Nginx. If the Python code then removes that character, the user ends up on the page that was supposed to be blocked.
+        </p>
+        <h3>Why is Python strip() risky for a URL check?</h3>
+        <p>
+          Because it removes much more than spaces. It also removes tabs, line breaks, form feeds, a group of separator characters and the non breaking space. If it runs after the security check, it can turn an address that passed the check into the one that was supposed to be blocked.
+        </p>
+        <h3>How do I block an admin page in Nginx more safely?</h3>
+        <p>
+          Do not rely on a regular expression that has to match the address exactly. Use a prefix match like <code>location /admin</code>, which also catches the address when something is added at the end. In the application, reject the request if the address has control characters that should not be there.
+        </p>
+        <h3>Should I clean or reject a URL with strange characters?</h3>
+        <p>
+          Reject it. If the address contains control characters that should not be there, return 400 Bad Request. If you silently remove them and continue, the application can end up working with a different address than the one the proxy checked.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           Thanks for reading! Hopefully, this helps you catch similar bugs in your next engagement. You can add me on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>.
         </p>
