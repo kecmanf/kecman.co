@@ -139,7 +139,7 @@
         "name": "How do I block an admin page in Nginx more safely?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Do not rely on a regular expression that has to match the address exactly. Use a prefix match like location /admin, which also catches the address when something is added at the end. In the application, reject the request if the address has control characters that should not be there."
+          "text": "Do not rely on a regular expression that has to match the address exactly, and do not just loosen it to a prefix like location /admin, because that also blocks /admin-public. Block /admin only when it is a whole path segment, and in the application reject any request whose address has control characters in it."
         }
       },
       {
@@ -224,6 +224,9 @@
 def sanitize_path():
     # Attempt to clean up the path by removing trailing whitespace
     request.path = request.path.strip()</code></pre>
+        <p>
+          This snippet shows the idea, not a running app. In Flask the route is matched before <code>before_request</code> runs, so reassigning <code>request.path</code> here is too late and the request just gets a 404. The real cases are apps that strip the path inside a single catch all route, or compare the cleaned path themselves.
+        </p>
 
         <h2>The Attack: \x09</h2>
         <p>
@@ -275,7 +278,7 @@ def sanitize_path():
           <li><strong>Separators:</strong> <code>1C</code>, <code>1D</code>, <code>1E</code>, <code>1F</code> (File/Group/Record/Unit Separators)</li>
           <li><strong>Other:</strong> <code>0B</code> (Vertical Tab), <code>0C</code> (Form Feed), <code>85</code> (Next Line), <code>A0</code> (Non-breaking Space)</li>
         </ul>
-        <p>This means vectors like <code>/admin%1C</code> or <code>/admin%A0</code> are also valid bypasses if the regex isn't strict enough.</p>
+        <p>This means vectors like <code>/admin%1C</code> or <code>/admin%A0</code> are also valid bypasses if the regex isn't strict enough. One exception is the line feed <code>%0A</code>: a regex that ends in <code>$</code> still matches a trailing newline, so a rule like <code>^/admin$</code> still blocks <code>/admin%0A</code>. The tab <code>%09</code> and the carriage return <code>%0D</code> do get through.</p>
 
         <h2>Why This Happens</h2>
         <p>
@@ -291,11 +294,15 @@ def sanitize_path():
         <p>Any of these characters appended to a URL will break the Nginx <code>$</code> anchor match but will be silently removed by the backend.</p>
 
         <h2>Remediation</h2>
-        <p>To fix this, you must ensure that your proxy and your backend normalize URLs identically, or simply make your proxy rules broader.</p>
+        <p>To fix this, you must ensure that your proxy and your backend normalize URLs identically, or do the access check in one place only.</p>
 
-        <p><strong>1. Avoid Regex Anchors for Security</strong></p>
+        <p><strong>1. Do Not Just Loosen the Proxy Rule</strong></p>
         <p>
-          Instead of <code>location ~ ^/admin$</code>, use a prefix match like <code>location /admin</code> (without the regex <code>~</code> and strict anchors), which will catch <code>/admin</code>, <code>/admin/</code>, and <code>/admin%09</code>.
+          A loose prefix like <code>location /admin</code> looks like an easy fix, but it also blocks <code>/admin-public</code> and <code>/administrator</code>, paths you may want to keep open. A safer proxy rule denies <code>/admin</code> only when it is a whole path segment, so anything that is not a normal word character right after it is blocked:
+        </p>
+<pre><code>location ~ "^/admin(?![A-Za-z0-9_-])" { deny all; }</code></pre>
+        <p>
+          This blocks <code>/admin</code>, <code>/admin/</code>, and <code>/admin</code> followed by any whitespace or control character, encoded or raw, while <code>/admin-public</code> and <code>/administrator</code> still pass. Even this only closes the gap at the proxy, so the real fix is the next one.
         </p>
 
         <p><strong>2. Reject, Don't Sanitize</strong></p>
@@ -318,7 +325,7 @@ def sanitize_path():
         </p>
         <h3>How do I block an admin page in Nginx more safely?</h3>
         <p>
-          Do not rely on a regular expression that has to match the address exactly. Use a prefix match like <code>location /admin</code>, which also catches the address when something is added at the end. In the application, reject the request if the address has control characters that should not be there.
+          Do not rely on a regular expression that has to match the address exactly, and do not just loosen it to a prefix like <code>location /admin</code>, because that also blocks <code>/admin-public</code>. Block <code>/admin</code> only when it is a whole path segment, and in the application reject any request whose address has control characters in it.
         </p>
         <h3>Should I clean or reject a URL with strange characters?</h3>
         <p>
