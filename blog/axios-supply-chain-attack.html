@@ -316,6 +316,9 @@ grep '"version": "1.14.1"' package-lock.json</code></pre>
           If your checks above returned a hit on Axios 1.14.1 or 0.30.4, or if <code>plain-crypto-js</code> appears anywhere in your dependency tree, you must <strong>assume your machine is fully compromised</strong>. Do not dismiss this as a false positive. Do not assume "the script probably did not run." Treat this as a confirmed breach and act accordingly.
         </p>
 
+        <p>
+          A note added later: if you confirmed a compromise, rebuilding the machine from a clean image is safer than cleaning it in place, because a remote access trojan can hide more than the files you can see. Also, the versions below (1.14.0 and 0.30.3) were safe from this attack, but a separate, unrelated vulnerability in Axios was found afterwards and fixed in 1.15.0, so when you reinstall, use a current version.
+        </p>
         <h3>1. Rotate Every Secret Immediately</h3>
         <p>
           Before touching anything else, assume all credentials stored on or accessed from this machine have been exfiltrated:

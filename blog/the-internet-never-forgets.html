@@ -221,13 +221,13 @@
 
         <h2>What Is Archive.org and the Wayback Machine?</h2>
         <p>
-          <a href="https://archive.org" target="_blank" rel="noopener">Archive.org</a> is a non-profit digital library with a straightforward mission: preserve the internet. Its most well-known tool is the <a href="https://web.archive.org" target="_blank" rel="noopener">Wayback Machine</a>, which has been crawling and saving snapshots of websites since 1996. As of today, it holds over 800 billion archived web pages.
+          <a href="https://archive.org" target="_blank" rel="noopener">Archive.org</a> is a non-profit digital library with a straightforward mission: preserve the internet. Its most well-known tool is the <a href="https://web.archive.org" target="_blank" rel="noopener">Wayback Machine</a>, which has been crawling and saving snapshots of websites since 1996. As of today, it holds over one trillion archived web pages.
         </p>
         <p>
           Anyone can type a URL into the Wayback Machine and browse what that page looked like at various points in time. It's an incredible resource for historians, researchers, and journalists. But it's also an incredible resource for attackers.
         </p>
         <p>
-          And it's not just Archive.org. Services like <strong>Google Cache</strong>, <strong>Common Crawl</strong>, <strong>Bing Cache</strong>, and <strong>various web scrapers</strong> also store copies of web content. Some of them do it automatically, without the website owner ever knowing.
+          And it's not just Archive.org. Services like <strong>Common Crawl</strong> and <strong>various web scrapers</strong> also store copies of web content, often automatically, without the website owner ever knowing. Google and Bing both ran their own cache for years, and both retired it in 2024, so the old <code>cache:</code> trick no longer works.
         </p>
 
         <h2>Automating Reconnaissance with waybackurls</h2>
@@ -339,9 +339,9 @@
 
         <p><strong>2. Implement proper access controls.</strong> Every endpoint that serves sensitive data should verify authorization. A UUID in a URL is not a substitute for access control. Treat every direct object reference as potentially guessable.</p>
 
-        <p><strong>3. Use <code>robots.txt</code> and <code>X-Robots-Tag</code> headers strategically.</strong> While not a security boundary (malicious crawlers will ignore them), legitimate archival services like Archive.org respect <code>robots.txt</code> directives. You can request exclusion from the Wayback Machine by disallowing their crawler (ia_archiver).</p>
+        <p><strong>3. Use <code>robots.txt</code> and <code>X-Robots-Tag</code> headers strategically.</strong> While not a security boundary (malicious crawlers will ignore them), some crawlers respect <code>robots.txt</code> directives, but the Internet Archive has said since 2017 that it does not always honor them. To take something off the Wayback Machine, email a request to info@archive.org.</p>
 
-        <p><strong>4. Monitor your archived footprint.</strong> Periodically run <code>waybackurls</code> against your own domain. If you find archived URLs that expose sensitive information, you can request removal from Archive.org. For Google Cache, use the <a href="https://search.google.com/search-console/removals" target="_blank" rel="noopener">URL Removal Tool</a> in Search Console.</p>
+        <p><strong>4. Monitor your archived footprint.</strong> Periodically run <code>waybackurls</code> against your own domain. If you find archived URLs that expose sensitive information, you can request removal from Archive.org by email. Google Cache no longer exists, but the <a href="https://search.google.com/search-console/removals" target="_blank" rel="noopener">URL Removal Tool</a> in Search Console still hides a page from Google's own results.</p>
 
         <p><strong>5. Rotate secrets immediately.</strong> If any credential, token, or API key has ever been exposed in a URL or cached page, assume it has been archived and compromised. Rotate it immediately. Don't wait to check whether someone has actually exploited it.</p>
 

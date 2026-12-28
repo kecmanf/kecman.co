@@ -218,7 +218,7 @@
 
       <div class="blog-post-body">
         <p>
-          During a penetration test last year, I was looking at a PHP application's login endpoint. The password check was straightforward: hash the user input, compare it against the stored hash, grant access if they match. Standard stuff. Except the developer used <code>==</code> instead of <code>===</code>. Two characters of difference. That one missing equals sign gave me full admin access to the application without knowing a single password.
+          During a penetration test last year, I was looking at a PHP application's login endpoint. The password check was straightforward: hash the user input, compare it against the stored hash, grant access if they match. Standard stuff. Except the developer used <code>==</code> instead of <code>===</code>. One character of difference. That one missing equals sign gave me full admin access to the application without knowing a single password.
         </p>
         <p>
           PHP type juggling is one of those vulnerabilities that looks almost too simple to be real. But I've found it on production applications more than once, and it consistently leads to critical findings. It's worth understanding deeply, whether you're a developer trying to avoid it or a security professional looking for it.
@@ -264,7 +264,7 @@ var_dump($quantity === $input);  // bool(false)</code></pre>
           This produces some results that will make you question everything:
         </p>
 <pre><code>// String to integer conversion truncates at first non-numeric char
-var_dump(5 == "5 apples");       // bool(true)
+var_dump(5 == "5 apples");       // bool(true) in PHP < 8.0
 
 // null becomes empty string
 var_dump(null == "");             // bool(true)
@@ -275,7 +275,7 @@ var_dump(0 == "admin");           // bool(true) in PHP &lt; 8.0
 // Scientific notation: both resolve to 0
 var_dump("000" == "0e99999");     // bool(true)</code></pre>
         <p>
-          That last one is particularly important. PHP recognizes the <code>0e</code> prefix as <a href="https://www.php.net/manual/en/language.types.float.php" target="_blank" rel="noopener">scientific notation</a>. The string <code>"0e99999"</code> is interpreted as $0 \times 10^{99999} = 0$. If both strings in a comparison look like valid numbers, PHP compares them numerically. So <code>"000"</code> (which is $0$) equals <code>"0e99999"</code> (which is also $0$).
+          That last one is particularly important. PHP recognizes the <code>0e</code> prefix as <a href="https://www.php.net/manual/en/language.types.float.php" target="_blank" rel="noopener">scientific notation</a>. The string <code>"0e99999"</code> is interpreted as zero. If both strings in a comparison look like valid numbers, PHP compares them numerically. So <code>"000"</code> (which is zero) equals <code>"0e99999"</code> (which is also zero).
         </p>
         <p>
           For an attacker, this is gold.
@@ -328,7 +328,7 @@ if (isset($_POST['pass']) && is_string($_POST['pass'])) {
     }
 }</code></pre>
         <p>
-          The stored MD5 hash starts with <code>0e</code> followed by only digits. PHP treats this as scientific notation equal to zero. If an attacker can find an input whose MD5 hash also matches the <code>0e[0-9]+</code> pattern, both sides evaluate to $0$, and the comparison returns <code>true</code>.
+          The stored MD5 hash starts with <code>0e</code> followed by only digits. PHP treats this as scientific notation equal to zero. If an attacker can find an input whose MD5 hash also matches the <code>0e[0-9]+</code> pattern, both sides evaluate to zero, and the comparison returns <code>true</code>.
         </p>
         <p>
           These special values are called <strong>magic hashes</strong>. They've been <a href="https://github.com/spaze/hashes" target="_blank" rel="noopener">precomputed for most common hash algorithms</a>. For MD5, the string <code>240610708</code> produces the hash <code>0e462097431906509019562988736854</code>. For SHA-1, the string <code>10932435112</code> produces <code>0e07766915004133176347055865026311692244</code>. Both start with <code>0e</code> followed exclusively by digits.
@@ -390,10 +390,10 @@ function list_directory($path) {
           There are two vulnerabilities here. First, the <code>$path</code> variable is injected directly into <code>shell_exec</code>, which means command injection is possible if we control that parameter. Second, the MAC verification uses a loose comparison.
         </p>
         <p>
-          Normally, we can't exploit the command injection because we don't know the MAC key and can't forge a valid MAC for an arbitrary path. The MAC is 10 hex characters long, meaning $16^{10}$ possible values. Brute-forcing it directly is not practical.
+          Normally, we can't exploit the command injection because we don't know the MAC key and can't forge a valid MAC for an arbitrary path. The MAC is 10 hex characters long, meaning 16 to the power of 10 possible values. Brute-forcing it directly is not practical.
         </p>
         <p>
-          But the loose comparison changes the math entirely. If we send <code>mac=0</code> (an integer zero, or the string <code>"0"</code>), and the server computes a MAC that starts with <code>0e</code> followed only by digits, PHP evaluates both as the number $0$. The comparison passes.
+          But the loose comparison changes the math entirely. If we send <code>mac=0</code> (an integer zero, or the string <code>"0"</code>), and the server computes a MAC that starts with <code>0e</code> followed only by digits, PHP evaluates both as the number zero. The comparison passes.
         </p>
         <p>
           We can't predict which MAC values the server will compute because we don't have the key. But we can control the <code>nonce</code> parameter, which is included in the MAC computation. So we iterate through nonce values, sending each request with <code>mac=0</code>, until the server happens to compute a MAC in the <code>0e[0-9]+</code> format:
@@ -417,7 +417,7 @@ for nonce in range(50000):
         print(r.text)
         break</code></pre>
         <p>
-          This doesn't require millions of attempts. The probability of a 10-character hex string matching the <code>0e[0-9]+</code> pattern is roughly 1 in 1,100 (one <code>0e</code> prefix possibility out of $16^2 = 256$, then 8 characters that must be digits: $(10/16)^8 \approx 1/4.3$). In practice, a valid nonce is typically found within a few thousand requests.
+          This doesn't require millions of attempts. The probability of a 10-character hex string matching the <code>0e[0-9]+</code> pattern is roughly 1 in 11,000 (one <code>0e</code> prefix out of 256, then 8 characters that must be digits, which is about 1 in 43). In practice, it takes about 11,000 requests on average.
         </p>
         <p>
           The result: type juggling in a MAC check escalated to full remote command execution.
