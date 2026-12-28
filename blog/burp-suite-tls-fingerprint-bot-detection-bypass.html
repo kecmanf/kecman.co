@@ -18,24 +18,36 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-  <title>When a Web App Detects Burp Suite via TLS Fingerprinting | Filip Kecman</title>
-  <meta name="description" content="Bot detection increasingly fingerprints the TLS handshake itself, not just HTTP headers. Burp Suite's own outbound TLS stack doesn't look like a real browser's by default. How JA3/JA4 fingerprinting works, how the mismatch shows up, and the extension that fixes it." />
+  <title>Burp Suite Detected by TLS Fingerprinting | Filip Kecman</title>
+  <meta name="description" content="Why websites block Burp Suite: its TLS fingerprint (JA3, JA4) does not match a browser. How to check it, and what an extension can fix, with real results." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/burp-suite-tls-fingerprint-bot-detection-bypass.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/burp-suite-tls-fingerprint-bot-detection-bypass.html" />
   <meta property="og:title" content="When a Web App Detects Burp Suite via TLS Fingerprinting" />
-  <meta property="og:description" content="Burp Suite is a MITM proxy running two separate TLS connections. The second one has its own fingerprint, and modern bot detection notices. Here's how to spot it and fix it." />
+  <meta property="og:description" content="Why websites block Burp Suite: its TLS fingerprint (JA3, JA4) does not match a browser. How to check it, and what an extension can fix, with real results." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/burp-cloudflare-blocked-hero.png" />
+  <meta property="og:image:width" content="1840" />
+  <meta property="og:image:height" content="1097" />
+  <meta property="og:image:alt" content="Diagram showing a browser sending a request through Burp Suite, which proxies it toward Cloudflare, whose TLS fingerprint check blocks it before it ever reaches the web app" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-07-17" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Pentesting" />
   <meta property="article:tag" content="Burp Suite" />
   <meta property="article:tag" content="TLS" />
   <meta property="article:tag" content="Bot Detection" />
   <meta property="article:tag" content="Penetration Testing" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="When a Web App Detects Burp Suite via TLS Fingerprinting" />
+  <meta name="twitter:description" content="Why websites block Burp Suite: its TLS fingerprint (JA3, JA4) does not match a browser. How to check it, and what an extension can fix, with real results." />
+  <meta name="twitter:image" content="https://kecman.co/burp-cloudflare-blocked-hero.png" />
+  <meta name="twitter:image:alt" content="Diagram showing a browser sending a request through Burp Suite, which proxies it toward Cloudflare, whose TLS fingerprint check blocks it before it ever reaches the web app" />
 
   <script type="application/ld+json">
   {
@@ -45,19 +57,40 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-07-17",
-    "description": "Bot detection increasingly fingerprints the TLS handshake itself, not just HTTP headers. Burp Suite's own outbound TLS stack doesn't look like a real browser's by default. How JA3/JA4 fingerprinting works, how the mismatch shows up, and the extension that fixes it.",
+    "dateModified": "2026-12-28",
+    "description": "Why websites block Burp Suite: its TLS fingerprint (JA3, JA4) does not match a browser. How to check it, and what an extension can fix, with real results.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/burp-cloudflare-blocked-hero.png",
+      "width": 1840,
+      "height": 1097
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/burp-suite-tls-fingerprint-bot-detection-bypass.html"
     },
-    "keywords": ["JA3 fingerprint", "JA4 fingerprint", "Burp Suite", "TLS fingerprinting", "bot detection bypass", "penetration testing tooling"]
+    "keywords": [
+      "JA3 fingerprint",
+      "JA4 fingerprint",
+      "Burp Suite",
+      "TLS fingerprinting",
+      "bot detection bypass",
+      "penetration testing tooling"
+    ],
+    "inLanguage": "en",
+    "articleSection": "Pentesting"
   }
   </script>
 
@@ -69,6 +102,71 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "When a Web App Detects Burp Suite via TLS Fingerprinting" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can a website detect Burp Suite?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Burp opens its own connection to the server, so the server sees the Transport Layer Security (TLS) fingerprint of Burp, while the headers still say that you are using Firefox. A bot detection product can see that the two do not match and block or reject the request."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is a JA3 or JA4 fingerprint?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is a short value calculated from the first message a client sends when it opens a TLS connection. That message lists the cipher suites and extensions the client supports, and every browser and library does it a little differently. JA4 is built on the same idea and sorts the extensions first, so the random order that Chrome uses does not change the result."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do requests fail through Burp Suite but work in the browser?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "One possible reason is the TLS fingerprint. Many bot management products run an invisible check in the background. If the score is bad, they can reject the request with a generic error and never show a captcha. Check the fingerprint before you decide that the endpoint is broken."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I make Burp Suite traffic look like a normal browser?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Install the Bypass Bot Detection extension from the BApp Store. Then right click the host in the Target scope, open Extensions, then Bypass Bot Detection, and choose “Adjust ciphers to common browsers”. In my test this took Burp from around 49 cipher suites down to 14, and the real Firefox had 15."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the Bypass Bot Detection extension copy a browser fingerprint exactly?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. In my test the cipher list got much closer to Firefox, but the JA3 hash was still different. That is very likely enough for the big products, because Cloudflare, Akamai and DataDome use the fingerprint as one signal in a score. No tool can promise a bypass against an exact match."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I check the TLS fingerprint of Burp Suite?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open a fingerprint check service such as tls.peet.ws through Burp with the extension off, and write down the JA3 value. Turn the extension on, load the page again and compare. You can also capture the first message in Wireshark both times and compare the cipher suites directly."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does my JA3 hash change when I change nothing?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Because of session resumption. On the first connection the browser asks the server for a session ticket, and on the next one it uses that ticket to skip most of the handshake. The message is different, so the hash is different too. This is normal in TLS 1.3, for real browsers and for Burp."
+        }
+      }
     ]
   }
   </script>
@@ -117,7 +215,7 @@
 
       <div class="blog-post-body">
         <figure style="text-align:center; margin: 0 0 32px 0;">
-          <img src="../burp-cloudflare-blocked-hero.png" alt="Diagram showing a browser sending a request through Burp Suite, which proxies it toward Cloudflare, whose TLS fingerprint check blocks it before it ever reaches the web app" style="max-width: 100%; border-radius: 8px;" loading="lazy" />
+          <img width="1840" height="1097" src="../burp-cloudflare-blocked-hero.png" alt="Diagram showing a browser sending a request through Burp Suite, which proxies it toward Cloudflare, whose TLS fingerprint check blocks it before it ever reaches the web app" style="max-width: 100%; border-radius: 8px; height: auto;" loading="lazy" />
         </figure>
         <nav aria-label="Table of contents" style="border: 1px solid var(--border); border-radius: 8px; padding: 20px 24px; margin: 0 0 32px 0;">
           <p style="font-weight: 700; margin: 0 0 12px 0; color: var(--accent);">What this post covers</p>
@@ -149,7 +247,7 @@
         </p>
 
         <figure style="text-align:center; margin: 32px 0;">
-          <img src="../burp-tls-mismatch-flagged.svg" alt="Diagram showing two separate TLS connections: browser-to-Burp and Burp-to-server, and how the second connection's fingerprint mismatches the forwarded User-Agent header, getting flagged by the target's anti-bot layer" style="max-width: 100%; border-radius: 8px; background:#fff;" loading="lazy" />
+          <img width="1000" height="260" src="../burp-tls-mismatch-flagged.svg" alt="Diagram showing two separate TLS connections: browser-to-Burp and Burp-to-server, and how the second connection's fingerprint mismatches the forwarded User-Agent header, getting flagged by the target's anti-bot layer" style="max-width: 100%; border-radius: 8px; background:#fff; height: auto;" loading="lazy" />
           <figcaption style="font-size:.85rem; color:var(--text-muted); margin-top:10px;">There's a fix for this. Keep reading.</figcaption>
         </figure>
 
@@ -168,7 +266,7 @@
         </p>
 
         <figure style="text-align:center; margin: 32px 0;">
-          <img src="../burp-tls-clienthello-anatomy.svg" alt="Diagram of the TLS ClientHello structure, showing how Firefox, Chrome, and Burp Suite's Java TLS stack order their TLS version, cipher suites, extensions, and ALPN list differently, producing three different JA3 hashes" style="max-width: 100%; border-radius: 8px; background:#fff;" loading="lazy" />
+          <img width="1000" height="660" src="../burp-tls-clienthello-anatomy.svg" alt="Diagram of the TLS ClientHello structure, showing how Firefox, Chrome, and Burp Suite's Java TLS stack order their TLS version, cipher suites, extensions, and ALPN list differently, producing three different JA3 hashes" style="max-width: 100%; border-radius: 8px; background:#fff; height: auto;" loading="lazy" />
         </figure>
 
         <p>
@@ -197,7 +295,7 @@
         </p>
 
         <figure style="text-align:center; margin: 32px 0;">
-          <img src="../burp-tls-fix-before-after.svg" alt="Before and after diagram: Burp default flags Burp's own TLS fingerprint as a mismatch and gets blocked, while Burp with the Bypass Bot Detection extension moves the fingerprint much closer to a real browser's, so the invisible risk challenge is much more likely to pass" style="max-width: 100%; border-radius: 8px; background:#fff;" loading="lazy" />
+          <img width="1000" height="500" src="../burp-tls-fix-before-after.svg" alt="Before and after diagram: Burp default flags Burp's own TLS fingerprint as a mismatch and gets blocked, while Burp with the Bypass Bot Detection extension moves the fingerprint much closer to a real browser's, so the invisible risk challenge is much more likely to pass" style="max-width: 100%; border-radius: 8px; background:#fff; height: auto;" loading="lazy" />
         </figure>
 
         <h2 id="verifying-it-worked">Verifying it actually worked</h2>
@@ -218,12 +316,12 @@
         </p>
 
         <figure style="text-align:center; margin: 32px 0;">
-          <img src="../burp-tls-live-test-baseline-noproxy.png" alt="Screenshot of tls.peet.ws/api/all loaded directly in Firefox with no proxy, showing the real ja3 and ja3_hash values" style="max-width: 100%; border-radius: 8px;" loading="lazy" />
+          <img width="2000" height="581" src="../burp-tls-live-test-baseline-noproxy.png" alt="Screenshot of tls.peet.ws/api/all loaded directly in Firefox with no proxy, showing the real ja3 and ja3_hash values" style="max-width: 100%; border-radius: 8px; height: auto;" loading="lazy" />
           <figcaption style="font-size:.85rem; color:var(--text-muted); margin-top:10px;">No proxy, real Firefox: 15 cipher suites, ja3_hash <code>020ee54457b3c1d5f5a5050b22bee1f3</code></figcaption>
         </figure>
 
         <figure style="text-align:center; margin: 32px 0;">
-          <img src="../burp-tls-live-test-burp-default.png" alt="Screenshot of tls.peet.ws/api/all loaded through Burp Suite with no bypass extension installed, showing a much longer cipher suite list and a completely different ja3 and ja3_hash" style="max-width: 100%; border-radius: 8px;" loading="lazy" />
+          <img width="2000" height="542" src="../burp-tls-live-test-burp-default.png" alt="Screenshot of tls.peet.ws/api/all loaded through Burp Suite with no bypass extension installed, showing a much longer cipher suite list and a completely different ja3 and ja3_hash" style="max-width: 100%; border-radius: 8px; height: auto;" loading="lazy" />
           <figcaption style="font-size:.85rem; color:var(--text-muted); margin-top:10px;">Through Burp, no extension: 40+ cipher suites, ja3_hash <code>e5ba05202909ac1ea81e3f940a583d20</code></figcaption>
         </figure>
 
@@ -237,12 +335,12 @@
         </p>
 
         <figure style="text-align:center; margin: 32px 0;">
-          <img src="../burp-tls-live-test-extension-menu.png" alt="Burp Suite right click context menu on a host in Target scope, showing Extensions, Bypass Bot Detection, and the three available actions: Adjust ciphers to common browsers, Enable downgrade HTTP2, Brute force ciphers" style="max-width: 100%; border-radius: 8px;" loading="lazy" />
+          <img width="2000" height="610" src="../burp-tls-live-test-extension-menu.png" alt="Burp Suite right click context menu on a host in Target scope, showing Extensions, Bypass Bot Detection, and the three available actions: Adjust ciphers to common browsers, Enable downgrade HTTP2, Brute force ciphers" style="max-width: 100%; border-radius: 8px; height: auto;" loading="lazy" />
           <figcaption style="font-size:.85rem; color:var(--text-muted); margin-top:10px;">Where the extension actually lives: right click a host in Target scope, not a global toggle.</figcaption>
         </figure>
 
         <figure style="text-align:center; margin: 32px 0;">
-          <img src="../burp-tls-live-test-with-extension.png" alt="Screenshot of tls.peet.ws/api/all loaded through Burp with the Adjust ciphers to common browsers action applied, showing a much shorter cipher suite list and a new ja3 and ja3_hash" style="max-width: 100%; border-radius: 8px;" loading="lazy" />
+          <img width="2000" height="580" src="../burp-tls-live-test-with-extension.png" alt="Screenshot of tls.peet.ws/api/all loaded through Burp with the Adjust ciphers to common browsers action applied, showing a much shorter cipher suite list and a new ja3 and ja3_hash" style="max-width: 100%; border-radius: 8px; height: auto;" loading="lazy" />
           <figcaption style="font-size:.85rem; color:var(--text-muted); margin-top:10px;">Through Burp, extension applied: 14 cipher suites, ja3_hash <code>b765f4534bce3740f769b0254478e9bd</code></figcaption>
         </figure>
 
@@ -285,6 +383,37 @@
           A target's bot/anti-automation layer correctly flagging obviously-proxied traffic isn't a vulnerability. If anything, it's a mildly positive signal about the target's defenses. But it does mean that any finding built on top of "this endpoint always returns an error" needs a second look before it goes in a report: is that a real broken flow, or a tooling artifact from the TLS layer that has nothing to do with the application logic itself? Worth ruling out early, since it's the difference between a real finding and a wasted afternoon chasing a phantom bug in someone else's code that was actually just a fingerprint mismatch in your own proxy.
         </p>
 
+        <h2>Frequently Asked Questions</h2>
+        <h3>Can a website detect Burp Suite?</h3>
+        <p>
+          Yes. Burp opens its own connection to the server, so the server sees the Transport Layer Security (TLS) fingerprint of Burp, while the headers still say that you are using Firefox. A bot detection product can see that the two do not match and block or reject the request.
+        </p>
+        <h3>What is a JA3 or JA4 fingerprint?</h3>
+        <p>
+          It is a short value calculated from the first message a client sends when it opens a TLS connection. That message lists the cipher suites and extensions the client supports, and every browser and library does it a little differently. JA4 is built on the same idea and sorts the extensions first, so the random order that Chrome uses does not change the result.
+        </p>
+        <h3>Why do requests fail through Burp Suite but work in the browser?</h3>
+        <p>
+          One possible reason is the TLS fingerprint. Many bot management products run an invisible check in the background. If the score is bad, they can reject the request with a generic error and never show a captcha. Check the fingerprint before you decide that the endpoint is broken.
+        </p>
+        <h3>How do I make Burp Suite traffic look like a normal browser?</h3>
+        <p>
+          Install the Bypass Bot Detection extension from the BApp Store. Then right click the host in the Target scope, open Extensions, then Bypass Bot Detection, and choose “Adjust ciphers to common browsers”. In my test this took Burp from around 49 cipher suites down to 14, and the real Firefox had 15.
+        </p>
+        <h3>Does the Bypass Bot Detection extension copy a browser fingerprint exactly?</h3>
+        <p>
+          No. In my test the cipher list got much closer to Firefox, but the JA3 hash was still different. That is very likely enough for the big products, because Cloudflare, Akamai and DataDome use the fingerprint as one signal in a score. No tool can promise a bypass against an exact match.
+        </p>
+        <h3>How do I check the TLS fingerprint of Burp Suite?</h3>
+        <p>
+          Open a fingerprint check service such as tls.peet.ws through Burp with the extension off, and write down the JA3 value. Turn the extension on, load the page again and compare. You can also capture the first message in Wireshark both times and compare the cipher suites directly.
+        </p>
+        <h3>Why does my JA3 hash change when I change nothing?</h3>
+        <p>
+          Because of session resumption. On the first connection the browser asks the server for a session ticket, and on the next one it uses that ticket to skip most of the handshake. The message is different, so the hash is different too. This is normal in TLS 1.3, for real browsers and for Burp.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           Thanks for reading! You can add me on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>.
         </p>

@@ -19,18 +19,23 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <title>A Log Entry Can Give Orders to an AI Agent | Filip Kecman</title>
-  <meta name="description" content="A sentence hidden in an ordinary log could make an AI agent read or change company data. How the Kibana vulnerability CVE-2026-156665 works, explained from the basics, and what to do about it." />
+  <meta name="description" content="How a sentence hidden in a log can make an AI agent read or change data. CVE-2026-156665 in Kibana explained from the basics, and how to fix it." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/log-entry-can-give-orders-to-an-ai-agent.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/log-entry-can-give-orders-to-an-ai-agent.html" />
   <meta property="og:title" content="A Log Entry Can Give Orders to an AI Agent" />
-  <meta property="og:description" content="A sentence hidden in an ordinary log could make an AI agent read or change company data. How the Kibana vulnerability CVE-2026-156665 works, explained from the basics, and what to do about it." />
+  <meta property="og:description" content="How a sentence hidden in a log can make an AI agent read or change data. CVE-2026-156665 in Kibana explained from the basics, and how to fix it." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/log-entry-ai-agent-blog.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="800" />
   <meta property="og:image:alt" content="Three steps. An attacker plants one line in a log, the AI agent reads the log and takes that line as an instruction, and the agent reads or changes data with the user&#x27;s own access" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-12-26" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Pentesting" />
   <meta property="article:tag" content="AI Security" />
@@ -38,6 +43,12 @@
   <meta property="article:tag" content="AI Agents" />
   <meta property="article:tag" content="Kibana" />
   <meta property="article:tag" content="Least Privilege" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="A Log Entry Can Give Orders to an AI Agent" />
+  <meta name="twitter:description" content="How a sentence hidden in a log can make an AI agent read or change data. CVE-2026-156665 in Kibana explained from the basics, and how to fix it." />
+  <meta name="twitter:image" content="https://kecman.co/log-entry-ai-agent-blog.jpg" />
+  <meta name="twitter:image:alt" content="Three steps. An attacker plants one line in a log, the AI agent reads the log and takes that line as an instruction, and the agent reads or changes data with the user&#x27;s own access" />
 
   <script type="application/ld+json">
   {
@@ -47,19 +58,42 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-12-26",
-    "description": "A sentence hidden in an ordinary log could make an AI agent read or change company data. How the Kibana vulnerability CVE-2026-156665 works, explained from the basics, and what to do about it.",
+    "dateModified": "2026-12-28",
+    "description": "How a sentence hidden in a log can make an AI agent read or change data. CVE-2026-156665 in Kibana explained from the basics, and how to fix it.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/log-entry-ai-agent-blog.jpg",
+      "width": 1200,
+      "height": 800
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/log-entry-can-give-orders-to-an-ai-agent.html"
     },
-    "keywords": ["prompt injection", "indirect prompt injection", "AI agent security", "CVE-2026-156665", "Kibana Agent Builder", "log injection", "least privilege", "LLM security"]
+    "keywords": [
+      "prompt injection",
+      "indirect prompt injection",
+      "AI agent security",
+      "CVE-2026-156665",
+      "Kibana Agent Builder",
+      "log injection",
+      "least privilege",
+      "LLM security"
+    ],
+    "inLanguage": "en",
+    "articleSection": "Pentesting"
   }
   </script>
 
@@ -71,6 +105,79 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "A Log Entry Can Give Orders to an AI Agent" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is CVE-2026-156665?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is a vulnerability in Kibana, a program that companies use to search their logs. A sentence planted in a log could make the AI agent in Kibana read or change data, with the access of the person who uses the agent. Elastic published it on December 22, 2026 together with a fix."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which Kibana versions are affected by CVE-2026-156665?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Versions from 9.5.0 through 9.5.8 are affected if an AI connector is configured for Agent Builder. The fix is in 9.5.9, and Elastic says that there is no workaround. On Elastic Cloud Serverless it was fixed before the vulnerability became public."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is indirect prompt injection?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is when an attacker leaves instructions in something that an AI model will read later, like a log, an email or a web page. The model gets everything as text, so it has no reliable way to know that this part is not an order. In a direct prompt injection, the attacker types it into the chat."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How can a log entry attack an AI agent?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A lot of what is in a log was written by a stranger, for example the address they asked for, the line their browser introduces itself with, or a username they typed. An attacker can put a sentence for the AI there. When somebody asks the agent to look at the logs, it can follow that sentence."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What should I do if I cannot upgrade Kibana today?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Turn off the Alert analysis workflow. This does not close the vulnerability, but it takes away the variant that works without a person. Also look at who uses the agent and what those accounts can do. The real fix is the upgrade to 9.5.9."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Has CVE-2026-156665 been used in real attacks?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "There were no known reports of that on December 26, 2026, when I published this post. The assessment from the US Cybersecurity and Infrastructure Security Agency (CISA) also listed exploitation as none at that time."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I protect an AI agent from prompt injection?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "There is no reliable way to prevent it today, so limit the damage. Give the agent access only to what its job needs, use a separate agent in its own sandbox for each job, and let the code around the agent decide what is allowed. Ask a person before anything that changes data."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is it enough to tell the AI to ignore instructions in the data?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. In a study from May 2026, the best defense lowered the average success rate of these attacks from 26.6 percent to 11.8 percent, so some of them still worked. It was one small model with generated logs, so read those numbers with care."
+        }
+      }
     ]
   }
   </script>
@@ -291,6 +398,41 @@
         <p>
           Which of your tools has an AI that reads text written by strangers, and what can that AI do on its own?
         </p>
+        <h2>Frequently Asked Questions</h2>
+        <h3>What is CVE-2026-156665?</h3>
+        <p>
+          It is a vulnerability in Kibana, a program that companies use to search their logs. A sentence planted in a log could make the AI agent in Kibana read or change data, with the access of the person who uses the agent. Elastic published it on December 22, 2026 together with a fix.
+        </p>
+        <h3>Which Kibana versions are affected by CVE-2026-156665?</h3>
+        <p>
+          Versions from 9.5.0 through 9.5.8 are affected if an AI connector is configured for Agent Builder. The fix is in 9.5.9, and Elastic says that there is no workaround. On Elastic Cloud Serverless it was fixed before the vulnerability became public.
+        </p>
+        <h3>What is indirect prompt injection?</h3>
+        <p>
+          It is when an attacker leaves instructions in something that an AI model will read later, like a log, an email or a web page. The model gets everything as text, so it has no reliable way to know that this part is not an order. In a direct prompt injection, the attacker types it into the chat.
+        </p>
+        <h3>How can a log entry attack an AI agent?</h3>
+        <p>
+          A lot of what is in a log was written by a stranger, for example the address they asked for, the line their browser introduces itself with, or a username they typed. An attacker can put a sentence for the AI there. When somebody asks the agent to look at the logs, it can follow that sentence.
+        </p>
+        <h3>What should I do if I cannot upgrade Kibana today?</h3>
+        <p>
+          Turn off the Alert analysis workflow. This does not close the vulnerability, but it takes away the variant that works without a person. Also look at who uses the agent and what those accounts can do. The real fix is the upgrade to 9.5.9.
+        </p>
+        <h3>Has CVE-2026-156665 been used in real attacks?</h3>
+        <p>
+          There were no known reports of that on December 26, 2026, when I published this post. The assessment from the US Cybersecurity and Infrastructure Security Agency (CISA) also listed exploitation as none at that time.
+        </p>
+        <h3>How do I protect an AI agent from prompt injection?</h3>
+        <p>
+          There is no reliable way to prevent it today, so limit the damage. Give the agent access only to what its job needs, use a separate agent in its own sandbox for each job, and let the code around the agent decide what is allowed. Ask a person before anything that changes data.
+        </p>
+        <h3>Is it enough to tell the AI to ignore instructions in the data?</h3>
+        <p>
+          No. In a study from May 2026, the best defense lowered the average success rate of these attacks from 26.6 percent to 11.8 percent, so some of them still worked. It was one small model with generated logs, so read those numbers with care.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           Thanks for reading. If this was useful, there is more on the blog, and more coming.
         </p>

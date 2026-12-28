@@ -18,18 +18,24 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-  <title>The Internet Never Forgets: How Archived Data Becomes a Security Risk | Filip Kecman</title>
-  <meta name="description" content="You deleted it. You moved on. But the Wayback Machine didn't. Learn how archived URLs, cached pages, and forgotten endpoints become real attack vectors during penetration tests." />
+  <title>Wayback Machine: What Attackers Find in Old Pages | Filip Kecman</title>
+  <meta name="description" content="What attackers find about your website in the Wayback Machine: old pages, tokens, backups and API keys. How to check your own domain and reduce the risk." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/the-internet-never-forgets.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/the-internet-never-forgets.html" />
   <meta property="og:title" content="The Internet Never Forgets: How Archived Data Becomes a Security Risk" />
-  <meta property="og:description" content="You deleted it. You moved on. But the Wayback Machine didn't. Learn how attackers use archived URLs to find real vulnerabilities." />
+  <meta property="og:description" content="What attackers find about your website in the Wayback Machine: old pages, tokens, backups and API keys. How to check your own domain and reduce the risk." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta property="og:image:width" content="3808" />
+  <meta property="og:image:height" content="5712" />
+  <meta property="og:image:alt" content="Filip Kecman" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-02-23" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="OSINT" />
   <meta property="article:tag" content="OSINT" />
@@ -37,6 +43,12 @@
   <meta property="article:tag" content="Reconnaissance" />
   <meta property="article:tag" content="Penetration Testing" />
   <meta property="article:tag" content="Information Disclosure" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="The Internet Never Forgets: How Archived Data Becomes a Security Risk" />
+  <meta name="twitter:description" content="What attackers find about your website in the Wayback Machine: old pages, tokens, backups and API keys. How to check your own domain and reduce the risk." />
+  <meta name="twitter:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta name="twitter:image:alt" content="Filip Kecman" />
 
   <script type="application/ld+json">
   {
@@ -46,19 +58,42 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-02-23",
-    "description": "You deleted it. You moved on. But the Wayback Machine didn't. Learn how archived URLs, cached pages, and forgotten endpoints become real attack vectors during penetration tests.",
+    "dateModified": "2026-12-28",
+    "description": "What attackers find about your website in the Wayback Machine: old pages, tokens, backups and API keys. How to check your own domain and reduce the risk.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/filip-kecman.jpg",
+      "width": 3808,
+      "height": 5712
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/the-internet-never-forgets.html"
     },
-    "keywords": ["Wayback Machine", "archive.org", "waybackurls", "OSINT", "reconnaissance", "penetration testing", "information disclosure", "broken access control"]
+    "keywords": [
+      "Wayback Machine",
+      "archive.org",
+      "waybackurls",
+      "OSINT",
+      "reconnaissance",
+      "penetration testing",
+      "information disclosure",
+      "broken access control"
+    ],
+    "inLanguage": "en",
+    "articleSection": "OSINT"
   }
   </script>
 
@@ -70,6 +105,63 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "The Internet Never Forgets" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can old pages of my website still be found after I delete them?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Archives like the Wayback Machine save copies of pages, sometimes without the owner ever knowing. The page can be gone from your server while its address and a copy stay in the archive. You cannot fully erase something once it has been archived."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is waybackurls?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is a tool built by the security researcher Tom Hudson. You give it a domain, and it returns every address that the Wayback Machine has saved for it. Penetration testers use it to find forgotten pages, and you can run it on your own domain to see what is out there."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What can attackers find in the Wayback Machine?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Forgotten admin panels, staging environments, backup files, configuration files and addresses with tokens inside. Old JavaScript files are useful to them too, because an earlier version can contain keys or internal addresses. Sometimes the old page is still live, just without a link to it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is a UUID in a link enough to protect a document?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. A universally unique identifier (UUID) is hard to guess, but it is only an identifier. If the link ends up in an archive, anybody who finds it can open the document, unless the server checks who is asking. The server has to check that on every request."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What should I do if a password or API key was public for a short time?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Change it immediately. If a password, a token or an application programming interface (API) key was ever on a public page or in an address, assume that it was archived and that somebody has it. Do not wait to check if it was used."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I remove my pages from the Wayback Machine?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can request removal from Archive.org. First check what it has saved for your domain, for example with waybackurls, and pick the addresses that expose something sensitive. Other archives can still have their own copies, so also change any secret that was in there."
+        }
+      }
     ]
   }
   </script>
@@ -265,6 +357,33 @@
         <p>
           Deleting something from your server doesn't delete it from the internet. Plan accordingly.
         </p>
+        <h2>Frequently Asked Questions</h2>
+        <h3>Can old pages of my website still be found after I delete them?</h3>
+        <p>
+          Yes. Archives like the Wayback Machine save copies of pages, sometimes without the owner ever knowing. The page can be gone from your server while its address and a copy stay in the archive. You cannot fully erase something once it has been archived.
+        </p>
+        <h3>What is waybackurls?</h3>
+        <p>
+          It is a tool built by the security researcher Tom Hudson. You give it a domain, and it returns every address that the Wayback Machine has saved for it. Penetration testers use it to find forgotten pages, and you can run it on your own domain to see what is out there.
+        </p>
+        <h3>What can attackers find in the Wayback Machine?</h3>
+        <p>
+          Forgotten admin panels, staging environments, backup files, configuration files and addresses with tokens inside. Old JavaScript files are useful to them too, because an earlier version can contain keys or internal addresses. Sometimes the old page is still live, just without a link to it.
+        </p>
+        <h3>Is a UUID in a link enough to protect a document?</h3>
+        <p>
+          No. A universally unique identifier (UUID) is hard to guess, but it is only an identifier. If the link ends up in an archive, anybody who finds it can open the document, unless the server checks who is asking. The server has to check that on every request.
+        </p>
+        <h3>What should I do if a password or API key was public for a short time?</h3>
+        <p>
+          Change it immediately. If a password, a token or an application programming interface (API) key was ever on a public page or in an address, assume that it was archived and that somebody has it. Do not wait to check if it was used.
+        </p>
+        <h3>How do I remove my pages from the Wayback Machine?</h3>
+        <p>
+          You can request removal from Archive.org. First check what it has saved for your domain, for example with waybackurls, and pick the addresses that expose something sensitive. Other archives can still have their own copies, so also change any secret that was in there.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           If you want to learn what your archived attack surface looks like, feel free to reach out on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a> or through my <a href="../index.html#contact">contact form</a>.
         </p>

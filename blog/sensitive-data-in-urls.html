@@ -19,17 +19,23 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
   <title>Why Sensitive Data Should Never Be in a URL | Filip Kecman</title>
-  <meta name="description" content="Tokens in query strings leak through the Referer header, third-party scripts, server logs, browser history, and more. How the Referrer-Policy works, what tawk.to sees, and what to do instead." />
+  <meta name="description" content="Tokens in a URL leak through browser history, logs, third party scripts and the Referer header. Where they end up and how to send them safely." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/sensitive-data-in-urls.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/sensitive-data-in-urls.html" />
   <meta property="og:title" content="Why Sensitive Data Should Never Be in a URL" />
-  <meta property="og:description" content="Tokens in query strings leak through the Referer header, third-party scripts, server logs, browser history, and more. How the Referrer-Policy works and what to do instead." />
+  <meta property="og:description" content="Tokens in a URL leak through browser history, logs, third party scripts and the Referer header. Where they end up and how to send them safely." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta property="og:image:width" content="3808" />
+  <meta property="og:image:height" content="5712" />
+  <meta property="og:image:alt" content="Filip Kecman" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-03-11" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Web Security" />
   <meta property="article:tag" content="Referer Header" />
@@ -37,6 +43,12 @@
   <meta property="article:tag" content="Information Leakage" />
   <meta property="article:tag" content="Web Security" />
   <meta property="article:tag" content="OWASP" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="Why Sensitive Data Should Never Be in a URL" />
+  <meta name="twitter:description" content="Tokens in a URL leak through browser history, logs, third party scripts and the Referer header. Where they end up and how to send them safely." />
+  <meta name="twitter:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta name="twitter:image:alt" content="Filip Kecman" />
 
   <script type="application/ld+json">
   {
@@ -46,19 +58,42 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-03-11",
-    "description": "Tokens in query strings leak through the Referer header, third-party scripts, server logs, browser history, and more. How the Referrer-Policy works, what tawk.to sees, and what to do instead.",
+    "dateModified": "2026-12-28",
+    "description": "Tokens in a URL leak through browser history, logs, third party scripts and the Referer header. Where they end up and how to send them safely.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/filip-kecman.jpg",
+      "width": 3808,
+      "height": 5712
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/sensitive-data-in-urls.html"
     },
-    "keywords": ["sensitive data in URL", "Referer header", "Referrer-Policy", "information leakage", "password reset token", "OWASP", "web security", "penetration testing"]
+    "keywords": [
+      "sensitive data in URL",
+      "Referer header",
+      "Referrer-Policy",
+      "information leakage",
+      "password reset token",
+      "OWASP",
+      "web security",
+      "penetration testing"
+    ],
+    "inLanguage": "en",
+    "articleSection": "Web Security"
   }
   </script>
 
@@ -70,6 +105,71 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "Why Sensitive Data Should Never Be in a URL" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why should you not put a token in a URL?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Because you lose control over where it ends up. The full web address (URL) gets saved in the browser history, in server logs, in proxy logs and in the logs of your content delivery network (CDN). Every script on the page can read it too. A token in any of those places can be used by somebody who finds it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does the Referer header leak the full URL?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In modern browsers other sites get only your domain by default. That has been the case since Chrome 85 and Firefox 87. If your site sets the policy to unsafe-url, the browser sends the full address to every destination, together with any token inside it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can third party scripts read the URL of my page?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Every script that runs on the page can read the full address, and the Referrer-Policy header does nothing to stop that. This includes analytics, advertising tags and chat widgets. That is why a password reset page should load only what it really needs."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I send a password reset link safely?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The link has to be clickable, so the token will be in the address. Make it expire in 15 to 30 minutes and work only once. When somebody opens the link, check the token, start a session and redirect right away to a clean address. Set Referrer-Policy: no-referrer on that page."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Where should I put an API key in a request?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In the Authorization header. Headers are not part of the address, so most servers do not log them by default and browsers do not keep them in the history. If the application programming interface (API) key is in the address, every proxy and log on the way can have a copy of it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is sensitive data in a URL a vulnerability?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, and it is a well known one. The Open Worldwide Application Security Project (OWASP) warns against it, and its Web Security Testing Guide (WSTG) includes a test for it. If your application puts tokens in the address, a competent security test will report it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I check if my website leaks tokens?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open the developer tools in your browser, go to the Network tab and load your password reset page. Count the outside domains, and ask yourself if each one needs to be there. Then search your server logs for addresses with tokens in them. You will almost certainly find some."
+        }
+      }
     ]
   }
   </script>
@@ -367,6 +467,37 @@ Authorization: Bearer sk_live_abc123</code></pre>
         <p>
           The fix is straightforward: keep secrets out of URLs. Use POST bodies, use Authorization headers, and when you can't avoid URL tokens, make them expire fast, die on first use, and redirect the user to a clean URL before anything else loads.
         </p>
+        <h2>Frequently Asked Questions</h2>
+        <h3>Why should you not put a token in a URL?</h3>
+        <p>
+          Because you lose control over where it ends up. The full web address (URL) gets saved in the browser history, in server logs, in proxy logs and in the logs of your content delivery network (CDN). Every script on the page can read it too. A token in any of those places can be used by somebody who finds it.
+        </p>
+        <h3>Does the Referer header leak the full URL?</h3>
+        <p>
+          In modern browsers other sites get only your domain by default. That has been the case since Chrome 85 and Firefox 87. If your site sets the policy to <code>unsafe-url</code>, the browser sends the full address to every destination, together with any token inside it.
+        </p>
+        <h3>Can third party scripts read the URL of my page?</h3>
+        <p>
+          Yes. Every script that runs on the page can read the full address, and the Referrer-Policy header does nothing to stop that. This includes analytics, advertising tags and chat widgets. That is why a password reset page should load only what it really needs.
+        </p>
+        <h3>How do I send a password reset link safely?</h3>
+        <p>
+          The link has to be clickable, so the token will be in the address. Make it expire in 15 to 30 minutes and work only once. When somebody opens the link, check the token, start a session and redirect right away to a clean address. Set <code>Referrer-Policy: no-referrer</code> on that page.
+        </p>
+        <h3>Where should I put an API key in a request?</h3>
+        <p>
+          In the Authorization header. Headers are not part of the address, so most servers do not log them by default and browsers do not keep them in the history. If the application programming interface (API) key is in the address, every proxy and log on the way can have a copy of it.
+        </p>
+        <h3>Is sensitive data in a URL a vulnerability?</h3>
+        <p>
+          Yes, and it is a well known one. The Open Worldwide Application Security Project (OWASP) warns against it, and its Web Security Testing Guide (WSTG) includes a test for it. If your application puts tokens in the address, a competent security test will report it.
+        </p>
+        <h3>How do I check if my website leaks tokens?</h3>
+        <p>
+          Open the developer tools in your browser, go to the Network tab and load your password reset page. Count the outside domains, and ask yourself if each one needs to be there. Then search your server logs for addresses with tokens in them. You will almost certainly find some.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           Not sure if your application is leaking sensitive data through URLs? I will review your Referrer-Policy configuration and check for exposed tokens across your public-facing pages at no cost. If you want a deeper look at your information leakage surface, you can book a short call and we will figure out what makes sense for your setup. Reach out on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a> or through the <a href="../index.html#contact">contact form</a>.
         </p>

@@ -18,18 +18,24 @@
   <meta http-equiv="X-Content-Type-Options" content="nosniff" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
 
-  <title>PHP Type Juggling: How a Loose Comparison Can Bypass Your Authentication | Filip Kecman</title>
-  <meta name="description" content="PHP's loose comparison operator can silently break your authentication. Learn how type juggling works, why == and === behave differently, and how attackers exploit this to bypass login pages, forge MACs, and escalate to remote code execution." />
+  <title>PHP Type Juggling: Authentication Bypass Explained | Filip Kecman</title>
+  <meta name="description" content="What PHP type juggling is, how a loose comparison lets attackers bypass a login, what magic hashes are, what PHP 8 changed and how to fix it." />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://kecman.co/blog/php-type-juggling-authentication-bypass.html" />
 
   <meta property="og:type" content="article" />
   <meta property="og:url" content="https://kecman.co/blog/php-type-juggling-authentication-bypass.html" />
   <meta property="og:title" content="PHP Type Juggling: How a Loose Comparison Can Bypass Your Authentication" />
-  <meta property="og:description" content="PHP's == operator silently converts types before comparing. Attackers use this to bypass authentication, forge MACs, and chain into RCE." />
+  <meta property="og:description" content="What PHP type juggling is, how a loose comparison lets attackers bypass a login, what magic hashes are, what PHP 8 changed and how to fix it." />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
   <meta property="og:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta property="og:image:width" content="3808" />
+  <meta property="og:image:height" content="5712" />
+  <meta property="og:image:alt" content="Filip Kecman" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-03-03" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Web Security" />
   <meta property="article:tag" content="PHP" />
@@ -37,6 +43,12 @@
   <meta property="article:tag" content="Authentication Bypass" />
   <meta property="article:tag" content="Web Security" />
   <meta property="article:tag" content="Penetration Testing" />
+
+  <meta name="twitter:card" content="summary" />
+  <meta name="twitter:title" content="PHP Type Juggling: How a Loose Comparison Can Bypass Your Authentication" />
+  <meta name="twitter:description" content="What PHP type juggling is, how a loose comparison lets attackers bypass a login, what magic hashes are, what PHP 8 changed and how to fix it." />
+  <meta name="twitter:image" content="https://kecman.co/filip-kecman.jpg" />
+  <meta name="twitter:image:alt" content="Filip Kecman" />
 
   <script type="application/ld+json">
   {
@@ -46,19 +58,42 @@
     "author": {
       "@type": "Person",
       "name": "Filip Kecman",
-      "url": "https://kecman.co"
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
     },
     "datePublished": "2026-03-03",
-    "description": "PHP's loose comparison operator can silently break your authentication. Learn how type juggling works, why == and === behave differently, and how attackers exploit this to bypass login pages, forge MACs, and escalate to remote code execution.",
+    "dateModified": "2026-12-28",
+    "description": "What PHP type juggling is, how a loose comparison lets attackers bypass a login, what magic hashes are, what PHP 8 changed and how to fix it.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/filip-kecman.jpg",
+      "width": 3808,
+      "height": 5712
+    },
     "publisher": {
       "@type": "Person",
-      "name": "Filip Kecman"
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
     },
     "mainEntityOfPage": {
       "@type": "WebPage",
       "@id": "https://kecman.co/blog/php-type-juggling-authentication-bypass.html"
     },
-    "keywords": ["PHP type juggling", "loose comparison", "authentication bypass", "magic hashes", "strict comparison", "PHP security", "penetration testing", "web application security"]
+    "keywords": [
+      "PHP type juggling",
+      "loose comparison",
+      "authentication bypass",
+      "magic hashes",
+      "strict comparison",
+      "PHP security",
+      "penetration testing",
+      "web application security"
+    ],
+    "inLanguage": "en",
+    "articleSection": "Web Security"
   }
   </script>
 
@@ -70,6 +105,71 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "PHP Type Juggling: Authentication Bypass" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is PHP type juggling?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is when PHP automatically converts values from one type to another before it compares them, for example text into a number. With the loose comparison, written as ==, two different values can be treated as equal. If that happens in a login check, an attacker may get in without knowing the password."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is the difference between == and === in PHP?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The loose comparison == converts the values first and then compares them. The strict comparison === compares both the value and its type. The number 7 and the text “7” are equal with the first one and different with the second one. For anything related to security, use the strict one."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What are magic hashes in PHP?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "They are hashes that start with 0e and have only digits after that. PHP reads them as a number in scientific notation, and every one of them equals zero. If two such hashes are compared with ==, PHP says that they are the same, even though they came from different passwords."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does PHP 8 fix type juggling?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Only a part of it. Since PHP 8.0, comparing zero with ordinary text no longer gives true, so the simplest login bypass is gone. Magic hashes still work in all versions if the code uses the loose comparison. Many applications also still run on PHP 7."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I prevent type juggling vulnerabilities?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Use === and !== everywhere in code related to security. Compare hashes and tokens with hash_equals(), and handle passwords with password_hash() and password_verify(). Check the type of everything that comes from the user, and upgrade to PHP 8.0 or newer."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is strcmp() safe for comparing tokens in PHP?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not on versions before 8.0 when the result is checked with ==. If the function gets an array where it expects text, it returns null, and the loose comparison treats null as zero, which looks like a match. PHP 8.0 throws an error there. Use hash_equals() for tokens."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I find type juggling in my code?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Search your code for loose comparisons in login, authorization and token checks, and see if the user controls one of the values. Check the PHP version too. If it is below 8.0 and loose comparisons are anywhere near the login, there is a good chance that something is there."
+        }
+      }
     ]
   }
   </script>
@@ -376,6 +476,37 @@ for nonce in range(50000):
         <p>
           If your application runs on PHP, grep your codebase for loose comparisons in authentication, authorization, and cryptographic verification logic. You might be surprised what you find.
         </p>
+        <h2>Frequently Asked Questions</h2>
+        <h3>What is PHP type juggling?</h3>
+        <p>
+          It is when PHP automatically converts values from one type to another before it compares them, for example text into a number. With the loose comparison, written as <code>==</code>, two different values can be treated as equal. If that happens in a login check, an attacker may get in without knowing the password.
+        </p>
+        <h3>What is the difference between == and === in PHP?</h3>
+        <p>
+          The loose comparison <code>==</code> converts the values first and then compares them. The strict comparison <code>===</code> compares both the value and its type. The number 7 and the text “7” are equal with the first one and different with the second one. For anything related to security, use the strict one.
+        </p>
+        <h3>What are magic hashes in PHP?</h3>
+        <p>
+          They are hashes that start with 0e and have only digits after that. PHP reads them as a number in scientific notation, and every one of them equals zero. If two such hashes are compared with <code>==</code>, PHP says that they are the same, even though they came from different passwords.
+        </p>
+        <h3>Does PHP 8 fix type juggling?</h3>
+        <p>
+          Only a part of it. Since PHP 8.0, comparing zero with ordinary text no longer gives true, so the simplest login bypass is gone. Magic hashes still work in all versions if the code uses the loose comparison. Many applications also still run on PHP 7.
+        </p>
+        <h3>How do I prevent type juggling vulnerabilities?</h3>
+        <p>
+          Use <code>===</code> and <code>!==</code> everywhere in code related to security. Compare hashes and tokens with <code>hash_equals()</code>, and handle passwords with <code>password_hash()</code> and <code>password_verify()</code>. Check the type of everything that comes from the user, and upgrade to PHP 8.0 or newer.
+        </p>
+        <h3>Is strcmp() safe for comparing tokens in PHP?</h3>
+        <p>
+          Not on versions before 8.0 when the result is checked with <code>==</code>. If the function gets an array where it expects text, it returns null, and the loose comparison treats null as zero, which looks like a match. PHP 8.0 throws an error there. Use <code>hash_equals()</code> for tokens.
+        </p>
+        <h3>How do I find type juggling in my code?</h3>
+        <p>
+          Search your code for loose comparisons in login, authorization and token checks, and see if the user controls one of the values. Check the PHP version too. If it is below 8.0 and loose comparisons are anywhere near the login, there is a good chance that something is there.
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           Have questions about this or want your PHP application tested? Reach out on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a> or through my <a href="../index.html#contact">contact form</a>.
         </p>
