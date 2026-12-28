@@ -29,8 +29,14 @@
   <meta property="og:description" content="The anacron package in Kali, Debian testing and Ubuntu 26.10 had a hidden backdoor. How it worked in plain words, six steps to check your Kali, and how to isolate a separate virtual machine for every client." />
   <meta property="og:image" content="https://kecman.co/kali-anacron-blog.jpg" />
   <meta property="og:image:alt" content="Three steps. A useful looking feature is added to a Debian package, the package with the backdoor reaches Kali, and one secret file gets full control" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Kali Linux Had a Backdoor in One Package for a Year" />
+  <meta name="twitter:description" content="The anacron package in Kali, Debian testing and Ubuntu 26.10 had a hidden backdoor. How it worked in plain words, six steps to check your Kali, and how to isolate a separate virtual machine for every client." />
+  <meta name="twitter:image" content="https://kecman.co/kali-anacron-blog.jpg" />
+  <meta name="twitter:image:alt" content="Three steps. A useful looking feature is added to a Debian package, the package with the backdoor reaches Kali, and one secret file gets full control" />
   <meta property="article:author" content="Filip Kecman" />
   <meta property="article:published_time" content="2026-12-28" />
+  <meta property="article:modified_time" content="2026-12-28" />
 
   <meta property="article:section" content="Pentesting" />
   <meta property="article:tag" content="Kali Linux" />
@@ -50,6 +56,8 @@
       "url": "https://kecman.co"
     },
     "datePublished": "2026-12-28",
+    "dateModified": "2026-12-28",
+    "image": "https://kecman.co/kali-anacron-blog.jpg",
     "description": "The anacron package in Kali, Debian testing and Ubuntu 26.10 had a hidden backdoor. How it worked in plain words, six steps to check your Kali, and how to isolate a separate virtual machine for every client.",
     "publisher": {
       "@type": "Person",
@@ -71,6 +79,87 @@
       { "@type": "ListItem", "position": 1, "name": "Home", "item": "https://kecman.co/" },
       { "@type": "ListItem", "position": 2, "name": "Blog", "item": "https://kecman.co/blog.html" },
       { "@type": "ListItem", "position": 3, "name": "Kali Linux Had a Backdoor in One Package for a Year" }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is the anacron backdoor, CVE-2026-159651?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "It is a hidden way in that somebody put into the anacron package on purpose. If a file with one exact fingerprint was in the /tmp folder, anacron ran it as root, the administrator account on Linux, and kept that out of its log messages. It has a score of 7.0 out of 10."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which versions of anacron have the backdoor?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "On Kali Linux, every version from 2.3-46 to 2.3-53 has it, and the first clean version after that is 2.3-53.1. On Ubuntu 26.10 the bad version is 2.3-50ubuntu1, and the clean one is 2.3-50ubuntu1.1."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I check if my Kali Linux has the anacron backdoor?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open the terminal, type apt-cache policy anacron and look at the line that starts with “Installed”. If it says “(none)”, anacron is not on your system now. If it shows a version from 2.3-46 to 2.3-53, you have the one with the backdoor."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I remove the anacron backdoor from Kali Linux?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Run sudo apt update and then sudo apt install --only-upgrade anacron, and check that the version is now 2.3-53.1. The update removes the backdoor, but it doesn’t tell you if somebody used it before. If other people used that computer, or it was open to the internet, install Kali again from a new image and change the passwords and keys that were stored on the old one."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is anacron installed on Kali Linux by default?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "The sources I read don’t say. Tenable confirmed that it is on the desktop version of Ubuntu 26.10. For Kali, don’t guess. Check it, it takes one minute."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are Debian 12, Debian 13 and Ubuntu LTS affected?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. The version with the backdoor never reached Debian 12, Debian 13 or the long term support (LTS) versions of Ubuntu."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can somebody use the anacron backdoor over the internet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not by itself. Somebody first needs a way to put a file on your computer, for example an account on the same machine or a program that is already running there. From there, the right file gives full control."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Was the anacron backdoor used in real attacks?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "There are no public reports of an attack. But it was made to hide itself, and the file can be deleted afterwards, so nobody can honestly say that it was never used. It is also not known who is behind it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should a penetration tester use a separate virtual machine for every client?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, that is what I recommend. If one of them gets compromised, the attacker sees one client, and not all of them. Turn off copy and paste and drag and drop between the machine and your real computer, don’t use shared folders, and set the network to network address translation (NAT)."
+        }
+      }
     ]
   }
   </script>
@@ -325,6 +414,45 @@ sudo apt install --only-upgrade anacron</code></pre>
         <p>
           How do you separate your clients on the computer you test from, and what would an attacker find if one of those machines got compromised?
         </p>
+        <h2>Frequently Asked Questions</h2>
+        <h3>What is the anacron backdoor, CVE-2026-159651?</h3>
+        <p>
+          It is a hidden way in that somebody put into the anacron package on purpose. If a file with one exact fingerprint was in the /tmp folder, anacron ran it as root, the administrator account on Linux, and kept that out of its log messages. It has a score of 7.0 out of 10.
+        </p>
+        <h3>Which versions of anacron have the backdoor?</h3>
+        <p>
+          On Kali Linux, every version from 2.3-46 to 2.3-53 has it, and the first clean version after that is 2.3-53.1. On Ubuntu 26.10 the bad version is 2.3-50ubuntu1, and the clean one is 2.3-50ubuntu1.1.
+        </p>
+        <h3>How do I check if my Kali Linux has the anacron backdoor?</h3>
+        <p>
+          Open the terminal, type <code>apt-cache policy anacron</code> and look at the line that starts with “Installed”. If it says “(none)”, anacron is not on your system now. If it shows a version from 2.3-46 to 2.3-53, you have the one with the backdoor.
+        </p>
+        <h3>How do I remove the anacron backdoor from Kali Linux?</h3>
+        <p>
+          Run <code>sudo apt update</code> and then <code>sudo apt install --only-upgrade anacron</code>, and check that the version is now 2.3-53.1. The update removes the backdoor, but it doesn’t tell you if somebody used it before. If other people used that computer, or it was open to the internet, install Kali again from a new image and change the passwords and keys that were stored on the old one.
+        </p>
+        <h3>Is anacron installed on Kali Linux by default?</h3>
+        <p>
+          The sources I read don’t say. Tenable confirmed that it is on the desktop version of Ubuntu 26.10. For Kali, don’t guess. Check it, it takes one minute.
+        </p>
+        <h3>Are Debian 12, Debian 13 and Ubuntu LTS affected?</h3>
+        <p>
+          No. The version with the backdoor never reached Debian 12, Debian 13 or the long term support (LTS) versions of Ubuntu.
+        </p>
+        <h3>Can somebody use the anacron backdoor over the internet?</h3>
+        <p>
+          Not by itself. Somebody first needs a way to put a file on your computer, for example an account on the same machine or a program that is already running there. From there, the right file gives full control.
+        </p>
+        <h3>Was the anacron backdoor used in real attacks?</h3>
+        <p>
+          There are no public reports of an attack. But it was made to hide itself, and the file can be deleted afterwards, so nobody can honestly say that it was never used. It is also not known who is behind it.
+        </p>
+        <h3>Should a penetration tester use a separate virtual machine for every client?</h3>
+        <p>
+          Yes, that is what I recommend. If one of them gets compromised, the attacker sees one client, and not all of them. Turn off copy and paste and drag and drop between the machine and your real computer, don’t use shared folders, and set the network to network address translation (NAT).
+        </p>
+
+        <hr style="margin: 56px 0 40px; border: 0; border-top: 1px solid var(--border);" />
         <p>
           Thanks for reading. If this was useful, there is more on the blog, and more coming.
         </p>
