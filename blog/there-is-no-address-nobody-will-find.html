@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Google Analytics 4 -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-MBD49NHJ0B"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-MBD49NHJ0B');
+  </script>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Security headers (best-effort via meta; HSTS/X-Frame-Options need real HTTP headers) -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://www.google-analytics.com https://*.analytics.google.com https://*.google-analytics.com https://*.googletagmanager.com; base-uri 'self'; form-action 'self' https://api.web3forms.com" />
+  <meta http-equiv="X-Content-Type-Options" content="nosniff" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <title>How Attackers Find Hidden Staging Sites | Filip Kecman</title>
+  <meta name="description" content="Hidden staging sites get found through certificate logs, search and simple guessing. How it works, what cheap AI attacks change, and seven steps to close yours." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://kecman.co/blog/there-is-no-address-nobody-will-find.html" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Filip Kecman" />
+  <meta property="og:locale" content="en_US" />
+  <meta property="og:url" content="https://kecman.co/blog/there-is-no-address-nobody-will-find.html" />
+  <meta property="og:title" content="There Is No Address Nobody Will Find" />
+  <meta property="og:description" content="Hidden staging sites get found through certificate logs, search and simple guessing. How it works, what cheap AI attacks change, and seven steps to close yours." />
+  <meta property="og:image" content="https://kecman.co/no-hidden-address-blog.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="800" />
+  <meta property="og:image:alt" content="The address staging.example.com in a browser bar. You think that nobody knows it exists, but it can be found" />
+  <meta property="article:author" content="Filip Kecman" />
+  <meta property="article:published_time" content="2026-12-30T08:28:00+01:00" />
+  <meta property="article:modified_time" content="2026-12-30T08:28:00+01:00" />
+  <meta property="article:section" content="Web Security" />
+  <meta property="article:tag" content="Web Security" />
+  <meta property="article:tag" content="Penetration Testing" />
+  <meta property="article:tag" content="Staging" />
+  <meta property="article:tag" content="OSINT" />
+  <meta property="article:tag" content="AI Agents" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="There Is No Address Nobody Will Find" />
+  <meta name="twitter:description" content="Hidden staging sites get found through certificate logs, search and simple guessing. How it works, what cheap AI attacks change, and seven steps to close yours." />
+  <meta name="twitter:image" content="https://kecman.co/no-hidden-address-blog.jpg" />
+  <meta name="twitter:image:alt" content="The address staging.example.com in a browser bar. You think that nobody knows it exists, but it can be found" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "There Is No Address Nobody Will Find",
+    "description": "Hidden staging sites get found through certificate logs, search and simple guessing. How it works, what cheap AI attacks change, and seven steps to close yours.",
+    "image": {
+      "@type": "ImageObject",
+      "url": "https://kecman.co/no-hidden-address-blog.jpg",
+      "width": 1200,
+      "height": 800
+    },
+    "author": {
+      "@type": "Person",
+      "name": "Filip Kecman",
+      "url": "https://kecman.co",
+      "jobTitle": "Penetration Tester",
+      "sameAs": [
+        "https://www.linkedin.com/in/filip-kecman/"
+      ]
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Filip Kecman",
+      "url": "https://kecman.co"
+    },
+    "datePublished": "2026-12-30T08:28:00+01:00",
+    "dateModified": "2026-12-30T08:28:00+01:00",
+    "inLanguage": "en",
+    "articleSection": "Web Security",
+    "wordCount": 2737,
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://kecman.co/blog/there-is-no-address-nobody-will-find.html"
+    },
+    "keywords": [
+      "staging environment security",
+      "forgotten test server",
+      "subdomain enumeration",
+      "OSINT",
+      "certificate transparency",
+      "external penetration test",
+      "broken access control",
+      "AI agents"
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://kecman.co/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://kecman.co/blog.html"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "There Is No Address Nobody Will Find"
+      }
+    ]
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What is a staging environment?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "A staging environment is a copy of a website or application where changes are tried before they go live, for example at staging.example.com. People also call it a test or development version. It often contains production code, credentials or copied data, so it needs a login in front of it."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can attackers find a hidden subdomain?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. The name can be in public certificate logs, in web archives or in old address records, and tools can guess it from other names. In one university study, addresses with random names got their first visitor 5.9 minutes after the certificate was made, on average."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I find all subdomains of my own domain?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Open your domain settings and your hosting platform, and write down every name, default address and preview. Then go to crt.sh, a free website that searches public certificate logs, and type %.example.com with your own domain. Compare the result with your list."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does a wildcard certificate hide my subdomains?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Only in the certificate logs. They show *.example.com, and not every name under it. The address can still be found in web archives and old address records, by guessing the name, or by searching for the same text that is on your real website."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How do I protect a staging website?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Put a login in front of the whole site, on every address that leads to it, including the default address from the hosting platform. Use made up data, change every real password or key that was ever there, and delete the test versions that nobody uses. Then open each address in a private browser window. You should see only a login page."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How much does an attack with AI cost?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In one case that Microsoft published in December 2026, the AI models cost about 30 dollars, for almost five days of work against 25 addresses of financial institutions. That is an estimate, without servers and people, and Microsoft doesn’t say if any of them were broken into."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/inner.css" />
+  <link rel="icon" href="../favicon.ico" type="image/x-icon" />
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav class="navbar" role="navigation" aria-label="Main navigation">
+    <div class="container">
+      <a href="../index.html" class="nav-logo">Filip Kecman</a>
+      <div class="nav-links" id="navLinks">
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#approach">Approach</a>
+        <a href="../index.html#certifications">Certs</a>
+        <a href="../index.html#research">Research</a>
+        <a href="../index.html#experience">Experience</a>
+        <a href="../index.html#thefreesecurity">TFS</a>
+        <a href="../blog.html" class="active">Blog</a>
+        <a href="../index.html#contact" class="nav-cta">Contact</a>
+      </div>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- BLOG POST -->
+  <article class="blog-post-page">
+    <div class="container">
+      <div class="blog-post-header">
+        <a href="../blog.html" style="font-size:.85rem; color:var(--text-muted); margin-bottom:24px; display:inline-block;">&larr; Back to Blog</a>
+        <h1>There Is No Address Nobody Will Find</h1>
+        <div class="blog-meta">
+          <span class="blog-tag">Web Security</span>
+          <span>December 2026</span>
+          <span>12 min read</span>
+        </div>
+      </div>
+
+      <div class="blog-post-body">
+
+        <p>
+          An attacker guessed about 3,000 web addresses that belonged to test versions of one application. About 800 of them opened.
+        </p>
+        <p>
+          Nobody had to leak a list. The addresses were numbered, so the attacker only had to count. Cloudflare described this attack on December 22, without naming the company.
+        </p>
+        <p>
+          An address that nobody will ever find never really existed. The difference now is the price. Attacks have become so cheap that it is even easier for attackers to try all of them.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../no-hidden-address-blog.webp" alt="The address staging.example.com in a browser bar. You think that nobody knows it exists, but it can be found" width="1200" height="800" style="max-width:100%; height:auto;" />
+        </figure>
+        <p>
+          The news facts here come from Cloudflare, Microsoft, Hunt.io and one university study, all linked at the end. Cloudflare, Microsoft and Hunt.io sell security products, so read them with that in mind. What I say about my penetration tests is from my own work, and the tools are described by their documentation.
+        </p>
+
+        <h2>What a Test Version Is</h2>
+        <p>
+          Before a company changes its website or application, somebody has to try the change. So they make a copy, for example at staging.example.com. It can be called staging, development or test, but the idea is the same. It is a place where things are allowed to break.
+        </p>
+        <p>
+          Some hosting platforms go one step further and make a new copy for every change a developer proposes, so that a colleague can look at it. This is called a preview, and after a year there can be hundreds of them.
+        </p>
+        <p>
+          The copy often stays online after the work is done, and nobody updates it. Cloudflare says that the weakly protected addresses attackers go for are almost always systems like this, and that they often contain production code, credentials or copied data.
+        </p>
+        <p>
+          I run into them on external penetration tests. That is a test where we play an attacker from the outside, who knows nothing except, let’s say, the name of the company.
+        </p>
+        <p>
+          What is inside is usually worse than on the real website. Debug mode is on, and it gives us a lot of information, because it shows detailed errors that only developers should see. There are also test accounts, and test accounts have test passwords, which means weak ones. So we log in easily and look at the application from the inside.
+        </p>
+        <p>
+          <strong>Once you know how the test version works, you also know what the real one looks like.</strong>
+        </p>
+
+        <h2>Counting to 3,000</h2>
+        <p>
+          Back to the attack. The attacker first tried the main application. They looked for common vulnerabilities, exposed secret files and about 100 debug pages. According to Cloudflare that took 3.5 hours and nothing opened. The front door did its job.
+        </p>
+        <p>
+          Then they moved to the previews. Every proposed change had its own public address with a number in it, and the numbers went in order. With an example name, it looked like this:
+        </p>
+<pre><code>https://pr-1.project.example    does not exist
+https://pr-2.project.example    opens
+https://pr-3.project.example    try the next one</code></pre>
+        <p>
+          Imagine a hotel where every room has a number and nobody sits at the reception. You walk down the corridor and try every door handle. Most of them don’t open, but trying costs you nothing.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../no-hidden-address-doors.webp" alt="A field of 3,000 small squares, one for each address the attacker tried. About 800 of them are lit, because those addresses opened" width="1000" height="1010" style="max-width:100%; height:auto;" loading="lazy" />
+        </figure>
+        <p>
+          Behind those addresses were more than 4,200 test reports and internal documentation. Cloudflare doesn’t say what was written in the reports.
+        </p>
+        <p>
+          It also doesn’t say that an AI did this. The report is about attacks that use AI, but for this case it only mentions an automated tool. To be honest, you don’t need AI to count. A simple script can do it.
+        </p>
+
+        <h2>The Second Door</h2>
+        <p>
+          When you put an application on a platform, it usually gets a default address from that platform, something like my-app.platform.example. Later you connect your own domain, app.example.com, and you put your protection in front of it. The default address can stay open, and it leads to the same application.
+        </p>
+        <p>
+          That is what happened here. The company’s own domain had protection in front of it. The default address didn’t. The attacker asked for the same record through both, got answers of the same size, and continued through the unprotected one.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../no-hidden-address-two-doors.webp" alt="A wall with two doors that lead to the same user sessions. The door of the company’s own domain has bars in front of it, the door of the default platform address is open" width="1000" height="1100" style="max-width:100%; height:auto;" loading="lazy" />
+        </figure>
+        <p>
+          The records were user sessions, and their identifiers were also numbers in order. The attacker went through about 300 of them in two minutes. Cloudflare’s text says that 141 sessions were taken, the log in the same report shows 200, and the difference is not explained.
+        </p>
+        <p>
+          There are two mistakes here. The first one is the forgotten address. The second one is that the application gave out the records without asking who is calling. In the log, both addresses returned the record. <strong>Closing the second door helps, but the application still has to check every request.</strong> This type of vulnerability is called broken access control.
+        </p>
+
+        <h2>Starting With Only a Name</h2>
+        <p>
+          So how do you get from the name of a company to a test version that nobody told you about? There is more than one way, and usually you combine them.
+        </p>
+        <p>
+          You start with the name, because the name leads to the main domain. That part is simple, a search engine is enough. Some certificates also contain the name of the organization, so the same company can lead you to its other domains.
+        </p>
+        <p>
+          The domain then leads to the subdomains, the names in front of it, like shop.example.com or staging.example.com. The first place I look at is crt.sh, a free website that searches public logs of certificates. I explain those logs a bit later, because they are the reason why a strange name doesn’t hide anything.
+        </p>
+        <p>
+          There are also tools that ask many public sources at once and put all the names in one list. Subfinder is one example. They don’t touch the company’s servers at all. They only read what somebody else has already collected, including old address records that the company forgot about.
+        </p>
+        <p>
+          Then you look at the names you have. If there is dev-shop, maybe there is also staging-shop, or dev-shop2. People follow patterns, so a tool can take the known names, change them a little, and check which ones exist.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../no-hidden-address-path.webp" alt="A tree that starts with the name of a company. It leads to the main domain, to the names under it, and to the same words on another address, where the forgotten test version is" width="1000" height="1150" style="max-width:100%; height:auto;" loading="lazy" />
+        </figure>
+
+        <h2>Outside the Company’s Own Domain</h2>
+        <p>
+          The test version doesn’t have to be on the company’s domain. It can be on an address from the hosting platform, or on the server of an agency that built the website years ago. A list of subdomains will not show you that.
+        </p>
+        <p>
+          This is where open source intelligence (OSINT) comes in. It means research with information that is publicly available. You look at the whole company, and you look for its pages in places that don’t belong to it.
+        </p>
+        <p>
+          The trick is that a copy has the same words as the original. So you take a sentence from the real website, put it in quotes, and tell the search engine to skip the company’s own domain:
+        </p>
+<pre><code>"a sentence from the real website" -site:example.com</code></pre>
+        <p>
+          What is left are other addresses with the same text. Some of them are news and partners, and one of them can be the test version. The same idea works with the small icon in the browser tab. Shodan, a search engine for devices and servers on the internet, can find other servers that use the same icon.
+        </p>
+        <p>
+          You can also take the name of the company and check if somebody used it on the big cloud platforms. Tools like cloud_enum do exactly that for Amazon, Microsoft and Google.
+        </p>
+        <p>
+          None of this is a secret. A big part of it is described in the free testing guide from the Open Worldwide Application Security Project (OWASP).
+        </p>
+        <p>
+          <strong>AI is a part of this now, and it does all of it in bulk and much faster.</strong> Hunt.io published an example on December 21. It analyzed the files of an attacker who used AI agents. One script, which an AI agent maintained and a person started with one command, went through a company in about 85 minutes. It found 433 subdomains and 457 live web addresses, checked them for vulnerabilities and wrote a report. The log shows only the search, and Hunt.io doesn’t say that anybody got into the company.
+        </p>
+
+        <h2>Why a Strange Name Doesn’t Help</h2>
+        <p>
+          Maybe the name of your test server is something nobody would guess. There is still a good chance that it is public.
+        </p>
+        <p>
+          When a website uses an encrypted connection (HTTPS), it needs a certificate, a small file which proves that the address belongs to you. Certificates are written into public logs, so that everybody can check who issued them. This is called Certificate Transparency, and it is a good thing. The side effect is that the name of your test server gets written there too. The exception is a wildcard certificate, which covers all the names at once and shows only *.example.com, but then all the other ways are still there.
+        </p>
+        <p>
+          Researchers from Stony Brook University measured what happens next. They made thousands of addresses with random parts in the name, which nobody could reasonably guess, and they didn’t advertise them anywhere. The only public trace was the certificate. <strong>On average, the first visitor came 5.9 minutes later.</strong> The fastest one came after about 12 seconds.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../no-hidden-address-certificate.webp" alt="A new name enters the public certificate log, and a scale in minutes shows the first visit after 5.9 minutes on average and after 12 seconds in the fastest case" width="1000" height="1010" style="max-width:100%; height:auto;" loading="lazy" />
+        </figure>
+        <p>
+          That study was done in 2021 and 2022, before this wave of AI tools. This is why I say that such an address didn’t exist before either. Old addresses also stay in web archives, and I wrote about that in <a href="the-internet-never-forgets.html">The Internet Never Forgets</a>.
+        </p>
+
+        <h2>About 30 Dollars</h2>
+        <p>
+          So what did AI change? Finding the address was always possible. Somebody still had to sit down, look at what is there and decide if it is worth the time.
+        </p>
+        <p>
+          On December 23 Microsoft published what it found on servers that attackers had left open by mistake. In one case, an attacker used AI agents against 25 addresses that belong to financial institutions around the world. An AI agent is a program that gets a goal and then decides on the steps by itself. The work ran for almost five days, with more than 17,000 calls to AI models.
+        </p>
+        <p>
+          <strong>Microsoft estimates that the models cost about 30 dollars.</strong> That is a little over one dollar per target.
+        </p>
+        <figure style="margin: 40px 0;">
+          <img src="../no-hidden-address-price.webp" alt="25 boxes, one for each target, with 1.20 dollars in each. Together that is about 30 dollars for AI models, for almost five days and more than 17,000 calls" width="1000" height="1200" style="max-width:100%; height:auto;" loading="lazy" />
+        </figure>
+        <p>
+          Keep in mind what this number is. It covers only the use of the models, without servers and without the person who runs it. Microsoft doesn’t say how the attacker found those addresses, and it doesn’t say if any of them were broken into.
+        </p>
+        <p>
+          But when one attempt costs this little, attackers can afford to fail many times, and Microsoft says the same. In <a href="information-disclosure-is-a-bigger-problem-now.html">Information Disclosure Is a Bigger Problem Now</a> I wrote that if someone wants to target you, they will, and that this was true before AI. Now they don’t even have to want you specifically. Your forgotten test server can simply be next on the list.
+        </p>
+
+        <h2>What Clients Say</h2>
+        <p>
+          Some people tell me that nobody knows it exists. They gave it a strange name, and they think that makes it invisible. But everything can be found. Literally everything.
+        </p>
+        <p>
+          Mostly they are grateful when we tell them. The reaction is something like “We didn’t even know this was public”, or “We had five penetration tests before this one, and nobody reported it to us.” They are happy that we look at their security as one big thing, and not only as a checklist that has to be finished.
+        </p>
+        <p>
+          So count every address as public from the first day. If something must not be public, it needs a login. That’s it.
+        </p>
+
+        <h2>What to Do With Your Test Versions</h2>
+        <p>
+          If a small company can do only one thing, I would say this: <strong>find a cyber security partner you can trust, with experience and integrity.</strong> With one good partner you can get to everything else you need. Even if they don’t do some service directly, they have partners of their own who do. Maybe I’m biased, because this is my job, but that is my opinion.
+        </p>
+        <p>
+          A really capable person can help a client with a lot today, because AI makes it easier to learn, to research and to implement something. But they have to be capable. This is not a game, it is a serious job. We are protecting other people’s data.
+        </p>
+        <p>
+          And this is what you or your partner should do with the test versions:
+        </p>
+        <ol>
+          <li>Make a list of every address you have. Open your domain settings and write down every name in there. Then open your hosting platform and write down the default address and the previews of every project. At the end, search for your domain on crt.sh. Type %.example.com with your own domain, and compare the result with your list.</li>
+          <li>Next to every address write who uses it and until when.</li>
+          <li>Delete what nobody uses. Delete the application first, and then its record in the domain settings, so the name doesn’t keep pointing to something you no longer own.</li>
+          <li>Put a login in front of everything that stays. It should cover the whole site, before the first page opens, on every address that leads to it. That includes the default address of the platform.</li>
+          <li>Take real customer data out of the test versions, and use made up data. If a real password or key was ever there, change it.</li>
+          <li>Check it like a stranger would. Disconnect from the company’s virtual private network (VPN), open a private browser window, and visit every address from the list. You should see a login page and nothing else.</li>
+          <li>Do it again every few months, and every time a project ends.</li>
+        </ol>
+        <figure style="margin: 40px 0;">
+          <img src="../no-hidden-address-login.webp" alt="A private browser window that shows only a login page. Three addresses of the same test version all give the same answer, a login" width="1000" height="1130" style="max-width:100%; height:auto;" loading="lazy" />
+        </figure>
+        <p>
+          If you use Cloudflare, previews and the default address are two separate settings. The instructions for both are linked below.
+        </p>
+
+        <h2>If You Build the Application</h2>
+        <p>
+          Don’t use numbers in order for addresses or identifiers. A long random value is much harder to guess, but it can still leak through a certificate, an archive or a forwarded email.
+        </p>
+        <p>
+          The real protection is the check. For every record it gives out, the application has to ask who is calling and if that person is allowed to see it.
+        </p>
+
+        <h2>Frequently Asked Questions</h2>
+
+        <h3>What is a staging environment?</h3>
+        <p>
+          A staging environment is a copy of a website or application where changes are tried before they go live, for example at staging.example.com. People also call it a test or development version. It often contains production code, credentials or copied data, so it needs a login in front of it.
+        </p>
+
+        <h3>Can attackers find a hidden subdomain?</h3>
+        <p>
+          Yes. The name can be in public certificate logs, in web archives or in old address records, and tools can guess it from other names. In one university study, addresses with random names got their first visitor 5.9 minutes after the certificate was made, on average.
+        </p>
+
+        <h3>How do I find all subdomains of my own domain?</h3>
+        <p>
+          Open your domain settings and your hosting platform, and write down every name, default address and preview. Then go to crt.sh, a free website that searches public certificate logs, and type %.example.com with your own domain. Compare the result with your list.
+        </p>
+
+        <h3>Does a wildcard certificate hide my subdomains?</h3>
+        <p>
+          Only in the certificate logs. They show *.example.com, and not every name under it. The address can still be found in web archives and old address records, by guessing the name, or by searching for the same text that is on your real website.
+        </p>
+
+        <h3>How do I protect a staging website?</h3>
+        <p>
+          Put a login in front of the whole site, on every address that leads to it, including the default address from the hosting platform. Use made up data, change every real password or key that was ever there, and delete the test versions that nobody uses. Then open each address in a private browser window. You should see only a login page.
+        </p>
+
+        <h3>How much does an attack with AI cost?</h3>
+        <p>
+          In one case that Microsoft published in December 2026, the AI models cost about 30 dollars, for almost five days of work against 25 addresses of financial institutions. That is an estimate, without servers and people, and Microsoft doesn’t say if any of them were broken into.
+        </p>
+        <hr style="margin: 48px 0 36px; border: 0; border-top: 1px solid rgba(243, 240, 231, .18);" />
+        <p>
+          How do you keep track of the test versions in your company, and who is the person that turns them off?
+        </p>
+        <p>
+          Thanks for reading. If this was useful, there is more on the blog, and more coming.
+        </p>
+        <p>
+          I’m Filip Kecman, a penetration tester and security researcher. I write about what I test with my own hands, what I learn along the way, and the security news I think is worth explaining.
+        </p>
+        <p>
+          If you want to talk about any of this, connect with me on <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>. If you have an idea for a collaboration, or you need a penetration test, reach out through <a href="../index.html#contact">kecman.co</a>.
+        </p>
+
+        <h2>Sources</h2>
+        <ul>
+          <li><a href="https://blog.cloudflare.com/defending-against-ai-powered-cyber-attacks/" target="_blank" rel="noopener">Cloudflare, Lessons from the front lines</a>, December 22, 2026</li>
+          <li><a href="https://www.microsoft.com/en-us/security/blog/2026/12/23/behind-the-prompts-what-agentic-attackers-own-conversations-reveal/" target="_blank" rel="noopener">Microsoft, Behind the prompts</a>, December 23, 2026</li>
+          <li><a href="https://hunt.io/blog/ai-agents-targeting-aerospace-defense-suppliers" target="_blank" rel="noopener">Hunt.io, Autonomous AI Agents Targeted 130+ US and European Aerospace and Defense Suppliers</a>, December 21, 2026</li>
+          <li><a href="https://www.usenix.org/system/files/sec22-kondracki.pdf" target="_blank" rel="noopener">Kondracki, So and Nikiforakis, Uninvited Guests</a>, USENIX Security, 2022</li>
+          <li><a href="https://letsencrypt.org/docs/ct-logs/" target="_blank" rel="noopener">Let’s Encrypt, Certificate Transparency logs</a></li>
+          <li><a href="https://wstg.owasp.org/latest/05-Information_Gathering/04-Attack_Surface_Identification" target="_blank" rel="noopener">OWASP Web Security Testing Guide, Attack Surface Identification</a></li>
+          <li><a href="https://attack.mitre.org/techniques/T1596/003" target="_blank" rel="noopener">MITRE ATT&amp;CK, Digital Certificates</a></li>
+          <li><a href="https://github.com/projectdiscovery/subfinder" target="_blank" rel="noopener">Subfinder documentation</a></li>
+          <li><a href="https://www.kali.org/tools/cloud-enum" target="_blank" rel="noopener">cloud_enum in Kali Linux</a></li>
+          <li><a href="https://blog.shodan.io/deep-dive-http-favicon/" target="_blank" rel="noopener">Shodan, searching by website icon</a></li>
+          <li><a href="https://support.google.com/websearch/answer/2466433" target="_blank" rel="noopener">Google, refining searches</a></li>
+          <li><a href="https://developers.cloudflare.com/pages/configuration/preview-deployments/" target="_blank" rel="noopener">Cloudflare documentation, preview deployments</a></li>
+          <li><a href="https://developers.cloudflare.com/workers/configuration/routing/workers-dev/" target="_blank" rel="noopener">Cloudflare documentation, workers.dev</a></li>
+        </ul>
+      </div>
+      <section class="related-posts" aria-labelledby="related-title">
+        <div class="related-header"><h2 id="related-title">Recommended reading</h2><a href="../blog.html">View all articles &rarr;</a></div>
+        <div class="related-grid">
+        <a class="related-card" href="information-disclosure-is-a-bigger-problem-now.html">
+          <div class="blog-meta"><span class="blog-tag">Pentesting</span><span>2026-11-13</span><span>7 min read</span></div>
+          <h3>Information Disclosure Is a Bigger Problem Now</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        <a class="related-card" href="the-internet-never-forgets.html">
+          <div class="blog-meta"><span class="blog-tag">OSINT</span><span>2026-02-23</span><span>6 min read</span></div>
+          <h3>The Internet Never Forgets: How Archived Data Becomes a Security Risk</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        <a class="related-card" href="ai-has-to-prove-what-it-finds.html">
+          <div class="blog-meta"><span class="blog-tag">Pentesting</span><span>2026-12-27</span><span>9 min read</span></div>
+          <h3>AI Has to Prove What It Finds</h3>
+          <span class="read-more">Read article &rarr;</span>
+        </a>
+        </div>
+      </section>
+    </div>
+  </article>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <span class="footer-text">&copy; 2026 Filip Kecman. All rights reserved.</span>
+      <div class="footer-links">
+        <a href="https://www.linkedin.com/in/filip-kecman/" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://thefreesecurity.com" target="_blank" rel="noopener">The Free Security</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../js/main.js"></script>
+</body>
+</html>
